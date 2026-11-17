@@ -1,0 +1,636 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EstateOne | Find Your Place</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css', v=3) }}">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="hero">
+
+        <!-- NAVBAR -->
+        <nav class="navbar">
+
+            <a class="brand" href="/">
+                <span class="brand-icon">E</span>
+
+                <span>
+                    estate<span class="brand-light">one</span>
+                </span>
+            </a>
+
+            <div class="nav-actions">
+
+                <div class="nav-label">
+                    YOUR NEXT CHAPTER STARTS HERE
+                </div>
+
+                <a href="#properties" class="nav-link">
+                    Explore homes ↗
+                </a>
+
+                {% if session.get('user_id') %}
+
+                    <a href="{{ url_for('logout') }}" class="nav-link">
+                        Logout
+                    </a>
+
+                {% else %}
+
+                    <a href="{{ url_for('login') }}" class="nav-link">
+                        Login
+                    </a>
+
+                    <a href="{{ url_for('register') }}" class="nav-link">
+                        Register
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </nav>
+
+
+        <!-- HERO CONTENT -->
+        <div class="hero-content">
+
+            <span class="eyebrow">
+
+                <span class="eyebrow-dot"></span>
+
+                FIND A PLACE TO CALL HOME
+
+            </span>
+
+            <h1>
+                Find a place<br>
+                where life <span>happens.</span>
+            </h1>
+
+            <p class="hero-description">
+                Thoughtfully listed properties to help you find
+                the right space, in the right place.
+            </p>
+
+
+            <!-- HERO STATS -->
+            <div class="hero-stats">
+
+                <div>
+
+                    <strong>Across India</strong>
+
+                    <span>
+                        Homes in cities nationwide
+                    </span>
+
+                </div>
+
+                <div class="stat-divider"></div>
+
+                <div>
+
+                    <strong>Made for you</strong>
+
+                    <span>
+                        Search your way
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- HERO DECORATIONS -->
+        <div class="hero-decoration decoration-one"></div>
+
+        <div class="hero-decoration decoration-two"></div>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+
+
+        <!-- SEARCH SECTION -->
+        <section class="search-section">
+
+            <div class="search-heading">
+
+                <div>
+
+                    <span class="section-kicker">
+                        SMART PROPERTY SEARCH
+                    </span>
+
+                    <h2>
+                        Let's find your place.
+                    </h2>
+
+                    <p>
+                        Adjust your preferences to discover available listings.
+                    </p>
+
+                </div>
+
+                <span class="search-icon">⌕</span>
+
+            </div>
+
+
+            <!-- SEARCH FORM -->
+            <form action="/#properties"
+                  method="GET"
+                  class="search-form">
+
+
+                <!-- CITY -->
+                <div class="form-group">
+
+                    <label for="city">
+                        CITY
+                    </label>
+
+                    <div class="input-wrap">
+
+                        <span class="input-icon">⌖</span>
+
+                        <input
+                            type="text"
+                            id="city"
+                            name="city"
+                            placeholder="Enter any city"
+                            value="{{ city }}"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- MAXIMUM BUDGET -->
+                <div class="form-group">
+
+                    <label for="max_budget">
+                        MAXIMUM BUDGET (₹)
+                    </label>
+
+                    <div class="input-wrap">
+
+                        <span class="input-icon">₹</span>
+
+                        <input
+                            type="number"
+                            id="max_budget"
+                            name="max_budget"
+                            min="0"
+                            step="any"
+                            placeholder="Your budget"
+                            value="{{ max_budget }}"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- ROOMS -->
+                <div class="form-group">
+
+                    <label for="rooms">
+                        NUMBER OF ROOMS
+                    </label>
+
+                    <div class="input-wrap">
+
+                        <span class="input-icon">⌂</span>
+
+                        <input
+                            type="number"
+                            id="rooms"
+                            name="rooms"
+                            min="0"
+                            step="1"
+                            placeholder="Any number"
+                            value="{{ rooms }}"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- SEARCH BUTTON -->
+                <button type="submit" class="search-button">
+
+                    <span>⌕</span>
+
+                    Find properties
+
+                </button>
+
+            </form>
+
+
+            <!-- CLEAR FILTERS -->
+            <a href="/" class="clear-filters">
+                ↺ Clear all filters
+            </a>
+
+        </section>
+
+
+
+        <!-- PROPERTY LISTINGS -->
+        <section class="listings-section" id="properties">
+
+
+            <!-- SECTION HEADING -->
+            <div class="section-heading listing-heading">
+
+                <div>
+
+                    <span class="section-kicker">
+                        YOUR NEXT ADDRESS
+                    </span>
+
+                    <h2>
+                        Explore properties
+                    </h2>
+
+                    <p>
+                        Find a space that feels right for you.
+                    </p>
+
+                </div>
+
+
+                <!-- RESULTS COUNT -->
+                <div class="results-badge">
+
+                    <span class="results-dot"></span>
+
+                    {{ properties|length }}
+
+                    {{ 'property' if properties|length == 1 else 'properties' }}
+
+                </div>
+
+            </div>
+
+
+
+            <!-- CHECK PROPERTY AVAILABILITY -->
+            {% if properties %}
+
+
+                <div class="property-list">
+
+
+                    <!-- PROPERTY LOOP -->
+                    {% for property in properties %}
+
+
+                        <article class="property-row">
+
+
+                            <!-- PROPERTY VISUAL -->
+                            <div class="property-visual">
+
+                                <div class="visual-shape shape-one"></div>
+
+                                <div class="visual-shape shape-two"></div>
+
+
+                                <div class="visual-content">
+
+                                    <span class="visual-icon">
+                                        ⌂
+                                    </span>
+
+                                    <span class="visual-label">
+                                        YOUR FUTURE HOME
+                                    </span>
+
+                                </div>
+
+
+                                <span class="photo-note">
+                                    PHOTO COMING SOON
+                                </span>
+
+                            </div>
+
+
+
+                            <!-- PROPERTY DETAILS -->
+                            <div class="property-details">
+
+
+                                <!-- PROPERTY TAGS -->
+                                <div class="property-tags">
+
+                                    <span class="type-tag">
+
+                                        {{ property.property_type }}
+
+                                    </span>
+
+
+                                    <span class="listing-tag">
+
+                                        For {{ property.listing_type }}
+
+                                    </span>
+
+                                </div>
+
+
+
+                                <!-- PROPERTY TITLE -->
+                                <h3>
+
+                                    <a
+                                        class="property-title-link"
+                                        href="{{ url_for('property_details', property_id=property.property_id) }}"
+                                    >
+
+                                        {{ property.title }}
+
+                                    </a>
+
+                                </h3>
+
+
+
+                                <!-- PROPERTY LOCATION -->
+                                <p class="location">
+
+                                    <span>⌖</span>
+
+
+                                    {% if property.locality and property.locality|lower != property.city|lower %}
+
+                                        {{ property.locality }}, {{ property.city }}
+
+                                    {% else %}
+
+                                        {{ property.city }}
+
+                                    {% endif %}
+
+                                </p>
+
+
+
+                                <!-- PROPERTY FEATURES -->
+                                <div class="property-features">
+
+                                    <span>
+
+                                        <b>↔</b>
+
+                                        {{ property.area_sqft }} sq. ft.
+
+                                    </span>
+
+
+                                    <span>
+
+                                        <b>⌂</b>
+
+                                        {{ property.rooms }} rooms
+
+                                    </span>
+
+                                </div>
+
+
+
+                                <!-- AGENT INFORMATION -->
+                                <div class="agent-info">
+
+
+                                    <div class="agent-avatar">
+
+                                        {{ property.agent_name[0]|upper }}
+
+                                    </div>
+
+
+
+                                    <div class="agent-text">
+
+                                        <span>
+                                            LISTED BY
+                                        </span>
+
+                                        <strong>
+                                            {{ property.agent_name }}
+                                        </strong>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+
+                            <!-- PROPERTY PRICE -->
+                            <div class="property-price">
+
+
+                                <span class="price-label">
+                                    LISTED PRICE
+                                </span>
+
+
+
+                                <!-- PRICE -->
+                                <div class="price">
+
+                                    ₹{{ "{:,.0f}".format(property.price) }}
+
+                                </div>
+
+
+
+                                <!-- PRICE TYPE -->
+                                {% if property.listing_type == 'Rent' %}
+
+                                    <span class="price-period">
+                                        per month
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="price-period">
+                                        asking price
+                                    </span>
+
+                                {% endif %}
+
+
+
+                                <!-- PROPERTY STATUS -->
+                                <span class="status-pill">
+
+                                    <span></span>
+
+                                    {{ property.status }}
+
+                                </span>
+
+
+
+                                <!-- VIEW DETAILS -->
+                                <a
+                                    class="view-details-button"
+                                    href="{{ url_for('property_details', property_id=property.property_id) }}"
+                                >
+
+                                    View details
+
+                                </a>
+
+
+
+                                <!-- AGENT PHONE -->
+                                <a
+                                    class="phone-link"
+                                    href="tel:{{ property.agent_phone }}"
+                                >
+
+                                    {{ property.agent_phone }}
+
+                                </a>
+
+
+                            </div>
+
+
+                        </article>
+
+
+                    {% endfor %}
+
+
+                </div>
+
+
+
+            <!-- NO PROPERTIES -->
+            {% else %}
+
+
+                <div class="empty-state">
+
+
+                    <div class="empty-icon">
+                        ⌕
+                    </div>
+
+
+                    <h3>
+                        No matching properties yet
+                    </h3>
+
+
+                    <p>
+
+                        Try another city or increase your budget
+                        to see more available listings.
+
+                    </p>
+
+
+                    <a href="/" class="empty-button">
+
+                        View all properties
+
+                    </a>
+
+
+                </div>
+
+
+            {% endif %}
+
+
+        </section>
+
+
+
+        <!-- BOTTOM BANNER -->
+        <section class="bottom-banner">
+
+
+            <div class="banner-mark">
+                E.
+            </div>
+
+
+            <div>
+
+                <h3>
+                    Every great story starts somewhere.
+                </h3>
+
+                <p>
+                    Let your next chapter begin with the right address.
+                </p>
+
+            </div>
+
+
+            <a href="#properties">
+
+                Explore listings ↑
+
+            </a>
+
+
+        </section>
+
+
+    </main>
+
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+
+        <a class="footer-brand" href="/">
+            estateone.
+        </a>
+
+
+        <p>
+            Real Estate Property Listing Management
+        </p>
+
+
+        <span>
+            © 2026 · Helping you find home across India.
+        </span>
+
+
+    </footer>
+
+
+</body>
+</html>

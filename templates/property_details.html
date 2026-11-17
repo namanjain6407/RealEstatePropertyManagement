@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ property.title }} | EstateOne</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css', v=5) }}">
+</head>
+<body>
+    <header class="hero details-hero">
+        <nav class="navbar">
+            <a class="brand" href="/">
+                <span class="brand-icon">E</span>
+                <span>estate<span class="brand-light">one</span></span>
+            </a>
+            <a href="/" class="nav-link">← Back to listings</a>
+        </nav>
+
+        <div class="hero-content details-hero-content">
+            <span class="eyebrow">DISCOVER YOUR NEXT ADDRESS</span>
+            <h1>Find your place.<br><span>Make it home.</span></h1>
+            <p class="hero-description">
+                Explore the details and connect with the listing agent.
+            </p>
+        </div>
+    </header>
+
+    <main class="container details-page">
+        <a href="/" class="back-link">← All properties</a>
+
+        <section class="details-card">
+            <div class="details-visual">
+                <div class="details-visual-icon">⌂</div>
+                <span>PROPERTY PHOTO COMING SOON</span>
+            </div>
+
+            <div class="details-content">
+                <div class="property-tags">
+                    <span class="type-tag">{{ property.property_type }}</span>
+                    <span class="listing-tag">For {{ property.listing_type }}</span>
+                </div>
+
+                <h2>{{ property.title }}</h2>
+
+                <p class="location">
+                    ⌖
+                    {% if property.locality and property.locality|lower != property.city|lower %}
+                        {{ property.locality }}, {{ property.city }}
+                    {% else %}
+                        {{ property.city }}
+                    {% endif %}
+                </p>
+
+                <div class="details-price">
+                    ₹{{ "{:,.0f}".format(property.price) }}
+                    <span>
+                        {% if property.listing_type == 'Rent' %}
+                            / month
+                        {% else %}
+                            asking price
+                        {% endif %}
+                    </span>
+                </div>
+
+                <span class="status-pill">
+                    <span></span>{{ property.status }}
+                </span>
+
+                <div class="details-features">
+                    <div>
+                        <span>PROPERTY AREA</span>
+                        <strong>{{ property.area_sqft }} sq. ft.</strong>
+                    </div>
+                    <div>
+                        <span>ROOMS</span>
+                        <strong>{{ property.rooms }}</strong>
+                    </div>
+                    <div>
+                        <span>LISTING TYPE</span>
+                        <strong>{{ property.listing_type }}</strong>
+                    </div>
+                    <div>
+                        <span>PROPERTY ID</span>
+                        <strong>#{{ property.property_id }}</strong>
+                    </div>
+                </div>
+
+
+                <div class="address-panel">
+                    <h3>Property location</h3>
+
+                    {% if property.address %}
+                        <p>{{ property.address }}</p>
+                    {% else %}
+                        <p>{{ property.locality }}, {{ property.city }}</p>
+                    {% endif %}
+                </div>
+
+
+                <div class="details-agent">
+                    <div class="agent-avatar">
+                        {{ property.agent_name[0]|upper }}
+                    </div>
+                    <div class="details-agent-text">
+                        <span>YOUR LISTING CONTACT</span>
+                        <strong>{{ property.agent_name }}</strong>
+                        <a href="tel:{{ property.agent_phone }}">
+                            {{ property.agent_phone }}
+                        </a>
+                        {% if property.agent_email %}
+                            <a href="mailto:{{ property.agent_email }}">
+                                {{ property.agent_email }}
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <a class="contact-button details-contact"
+                   href="tel:{{ property.agent_phone }}">
+                    Contact listing agent <span>↗</span>
+                </a>
+                <!-- PROPERTY INQUIRY FORM -->
+<div class="inquiry-section">
+    <!-- FLASH MESSAGE -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <h3>Interested in this property?</h3>
+
+    <p>
+        Send an inquiry to the listing agent.
+    </p>
+
+    <form
+        action="{{ url_for('property_details', property_id=property.property_id) }}"
+        method="POST">
+
+        <div class="inquiry-field">
+            <label for="user_name">Full Name</label>
+
+            <input
+                type="text"
+                id="user_name"
+                name="user_name"
+                placeholder="Enter your full name"
+                required
+            >
+        </div>
+
+        <div class="inquiry-field">
+            <label for="phone">Phone Number</label>
+
+            <input
+                type="tel"
+                id="phone"
+                name="phone"
+                placeholder="Enter your phone number"
+                required
+            >
+        </div>
+
+        <div class="inquiry-field">
+            <label for="message">Message</label>
+
+            <textarea
+                id="message"
+                name="message"
+                placeholder="I'm interested in this property..."
+                rows="4"
+                required
+            ></textarea>
+        </div>
+
+        <button type="submit" class="inquiry-submit-button">
+            Send Inquiry
+        </button>
+
+    </form>
+
+</div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <a class="footer-brand" href="/">estateone.</a>
+        <p>Real Estate Property Listing Management</p>
+        <span>© 2026 · Helping you find home across India.</span>
+    </footer>
+</body>
+</html>

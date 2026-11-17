@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ property.title }} | estateone</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=6">
+</head>
+<body class="property-details-body">
+
+    <header class="details-navbar">
+        <a class="details-brand" href="{{ url_for('home') }}">
+            estate<span>one</span><i>.</i>
+        </a>
+
+        <a class="details-back-button" href="{{ url_for('home') }}">
+            <span>←</span> Back to listings
+        </a>
+    </header>
+
+    <main class="property-details-container">
+
+        <div class="details-breadcrumb">
+            <a href="{{ url_for('home') }}">Home</a>
+            <span>/</span>
+            <span>Property details</span>
+        </div>
+
+        <!-- PHOTO GALLERY PLACEHOLDERS -->
+        <section class="property-gallery" aria-label="Property photo gallery">
+            <div class="gallery-tile gallery-main">
+                <div class="gallery-placeholder-icon">⌂</div>
+                <span class="gallery-label">MAIN PROPERTY PHOTO</span>
+                <p>Property photos will appear here</p>
+            </div>
+
+            <div class="gallery-side">
+                <div class="gallery-tile gallery-interior">
+                    <div class="gallery-small-icon">▧</div>
+                    <span class="gallery-label">INTERIOR PHOTO</span>
+                    <p>Photo coming soon</p>
+                </div>
+
+                <div class="gallery-tile gallery-extra">
+                    <div class="gallery-small-icon">＋</div>
+                    <span class="gallery-label">MORE PHOTOS</span>
+                    <p>Gallery coming soon</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROPERTY SUMMARY AND CONTACT CARD -->
+        <section class="details-main-grid">
+
+            <div class="details-primary">
+
+                <div class="details-listing-labels">
+                    <span class="detail-type-tag">{{ property.property_type }}</span>
+                    <span class="detail-sale-tag">For {{ property.listing_type }}</span>
+                    <span class="detail-status-tag">{{ property.status }}</span>
+                </div>
+
+                <h1 class="details-property-title">{{ property.title }}</h1>
+
+                <p class="details-property-location">
+                    <span>⌖</span>
+                    {{ property.locality }}, {{ property.city }}
+                </p>
+
+                <div class="details-price-row">
+                    <div>
+                        <span class="details-eyebrow">LISTING PRICE</span>
+                        <div class="details-price">
+                            ₹{{ "{:,.0f}".format(property.price) }}
+                            {% if property.listing_type == "Rent" %}
+                                <span class="price-period">/ month</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="property-reference">
+                        <span>PROPERTY ID</span>
+                        <strong>#{{ property.property_id }}</strong>
+                    </div>
+                </div>
+
+                <div class="details-section-heading">
+                    <div>
+                        <span class="details-eyebrow">AT A GLANCE</span>
+                        <h2>Property overview</h2>
+                    </div>
+                </div>
+
+                <div class="property-facts-grid">
+                    <div class="property-fact">
+                        <span class="fact-icon">↔</span>
+                        <div>
+                            <span class="fact-label">Area</span>
+                            <strong>{{ property.area_sqft }} sq.ft.</strong>
+                        </div>
+                    </div>
+
+                    <div class="property-fact">
+                        <span class="fact-icon">▦</span>
+                        <div>
+                            <span class="fact-label">Rooms</span>
+                            <strong>{{ property.rooms }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="property-fact">
+                        <span class="fact-icon">⌂</span>
+                        <div>
+                            <span class="fact-label">Property type</span>
+                            <strong>{{ property.property_type }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="property-fact">
+                        <span class="fact-icon">₹</span>
+                        <div>
+                            <span class="fact-label">Listing type</span>
+                            <strong>For {{ property.listing_type }}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <section class="details-location-section">
+                    <span class="details-eyebrow">LOCATION</span>
+                    <h2>Where you'll find it</h2>
+
+                    <div class="details-address-card">
+                        <div class="address-icon">⌖</div>
+                        <div>
+                            <strong>{{ property.locality }}, {{ property.city }}</strong>
+
+                            {% if property.address %}
+                                <p>{{ property.address }}</p>
+                            {% else %}
+                                <p>Street address has not been provided.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- AGENT CONTACT CARD -->
+            <aside class="details-contact-card">
+                <div class="contact-card-heading">
+                    <span class="details-eyebrow">NEED MORE INFORMATION?</span>
+                    <h2>Contact the agent</h2>
+                    <p>Get in touch to learn more about this listing.</p>
+                </div>
+
+                <div class="agent-profile">
+                    <div class="agent-avatar">
+                        {{ property.agent_name[0] | upper }}
+                    </div>
+
+                    <div class="agent-profile-info">
+                        <span>LISTING AGENT</span>
+                        <strong>{{ property.agent_name }}</strong>
+                        <small>Property agent</small>
+                    </div>
+                </div>
+
+                <div class="agent-contact-detail">
+                    <span class="contact-detail-icon">☎</span>
+                    <div>
+                        <span>PHONE</span>
+                        <a href="tel:{{ property.agent_phone }}">
+                            {{ property.agent_phone }}
+                        </a>
+                    </div>
+                </div>
+
+                {% if property.agent_email %}
+                <div class="agent-contact-detail">
+                    <span class="contact-detail-icon">✉</span>
+                    <div>
+                        <span>EMAIL</span>
+                        <a href="mailto:{{ property.agent_email }}">
+                            {{ property.agent_email }}
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <a class="details-contact-button"
+                   href="tel:{{ property.agent_phone }}">
+                    <span>☎</span> Contact agent
+                </a>
+
+                <p class="contact-card-note">
+                    Have a question? Contact the listing agent directly.
+                </p>
+            </aside>
+
+        </section>
+
+        <footer class="details-footer">
+            <a class="details-brand footer-brand" href="{{ url_for('home') }}">
+                estate<span>one</span><i>.</i>
+            </a>
+            <p>Find a place that feels like home.</p>
+        </footer>
+
+    </main>
+
+</body>
+</html>
