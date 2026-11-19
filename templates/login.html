@@ -115,6 +115,24 @@
           {% endif %}
         {% endwith %}
 
+        <!-- Dynamic JS Login Feedback Container -->
+        <div id="loginFeedback" class="flash-container auth-flash" style="display: none;" aria-live="polite">
+          <div id="loginAlertBox" class="flash-alert" role="alert">
+            <div class="flash-content">
+              <span id="loginBadge" class="flash-badge">Notice</span>
+              <p id="loginMessageText"></p>
+            </div>
+            <button
+              type="button"
+              class="flash-close"
+              aria-label="Dismiss notification"
+              onclick="document.getElementById('loginFeedback').style.display='none'"
+            >
+              &times;
+            </button>
+          </div>
+        </div>
+
         <!-- Inline Forgot Password Notice Box (Hidden by default, toggled via JS) -->
         <div id="forgotNoticeBox" class="inline-notice-box" style="display: none;" role="region" aria-live="polite">
           <div class="notice-icon">
@@ -226,66 +244,119 @@
     </main>
   </div>
 
-  <script>
-    (function () {
-      // 1. Show/Hide Password Toggle
-      const passwordInput = document.getElementById("password");
-      const toggleBtn = document.getElementById("passwordToggleBtn");
-      const eyeIcon = document.getElementById("eyeIcon");
-      const eyeSlashIcon = document.getElementById("eyeSlashIcon");
+  <script type="module">
+    import { loginUser } from "{{ url_for('static', filename='js/auth.js') }}";
 
-      if (toggleBtn && passwordInput && eyeIcon && eyeSlashIcon) {
-        toggleBtn.addEventListener("click", function () {
-          const isPassword = passwordInput.type === "password";
-          passwordInput.type = isPassword ? "text" : "password";
-          eyeIcon.style.display = isPassword ? "none" : "block";
-          eyeSlashIcon.style.display = isPassword ? "block" : "none";
-          toggleBtn.setAttribute("title", isPassword ? "Hide password" : "Show password");
-        });
-      }
+    // 1. Show/Hide Password Toggle
+    const passwordInput = document.getElementById("password");
+    const toggleBtn = document.getElementById("passwordToggleBtn");
+    const eyeIcon = document.getElementById("eyeIcon");
+    const eyeSlashIcon = document.getElementById("eyeSlashIcon");
 
-      // 2. Forgot Password Inline Notice Toggle
-      const forgotBtn = document.getElementById("forgotPasswordBtn");
-      const noticeBox = document.getElementById("forgotNoticeBox");
-      if (forgotBtn && noticeBox) {
-        forgotBtn.addEventListener("click", function () {
-          const isHidden = noticeBox.style.display === "none" || !noticeBox.style.display;
-          noticeBox.style.display = isHidden ? "flex" : "none";
-          if (isHidden) {
-            noticeBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
-          }
-        });
-      }
+    if (toggleBtn && passwordInput && eyeIcon && eyeSlashIcon) {
+      toggleBtn.addEventListener("click", function () {
+        const isPassword = passwordInput.type === "password";
+        passwordInput.type = isPassword ? "text" : "password";
+        eyeIcon.style.display = isPassword ? "none" : "block";
+        eyeSlashIcon.style.display = isPassword ? "block" : "none";
+        toggleBtn.setAttribute("title", isPassword ? "Hide password" : "Show password");
+      });
+    }
 
-      // 3. Remember Me Email (strictly email only, NEVER passwords)
-      const emailInput = document.getElementById("email");
-      const rememberCheckbox = document.getElementById("rememberMeCheckbox");
-      const loginForm = document.getElementById("loginForm");
-
-      const STORAGE_KEY = "estateone_remembered_email";
-
-      try {
-        const savedEmail = localStorage.getItem(STORAGE_KEY);
-        if (savedEmail && emailInput && rememberCheckbox) {
-          emailInput.value = savedEmail;
-          rememberCheckbox.checked = true;
+    // 2. Forgot Password Inline Notice Toggle
+    const forgotBtn = document.getElementById("forgotPasswordBtn");
+    const noticeBox = document.getElementById("forgotNoticeBox");
+    if (forgotBtn && noticeBox) {
+      forgotBtn.addEventListener("click", function () {
+        const isHidden = noticeBox.style.display === "none" || !noticeBox.style.display;
+        noticeBox.style.display = isHidden ? "flex" : "none";
+        if (isHidden) {
+          noticeBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
         }
-      } catch (e) {
-        // LocalStorage disabled or sandbox
-      }
+      });
+    }
 
-      if (loginForm && emailInput && rememberCheckbox) {
-        loginForm.addEventListener("submit", function () {
+    // 3. Remember Me Email (strictly email only, NEVER passwords)
+    const emailInput = document.getElementById("email");
+    const rememberCheckbox = document.getElementById("rememberMeCheckbox");
+    const loginForm = document.getElementById("loginForm");
+    const submitBtn = document.getElementById("submitBtn");
+
+    const STORAGE_KEY = "estateone_remembered_email";
+
+    try {
+      const savedEmail = localStorage.getItem(STORAGE_KEY);
+      if (savedEmail && emailInput && rememberCheckbox) {
+        emailInput.value = savedEmail;
+        rememberCheckbox.checked = true;
+      }
+    } catch (e) {
+      // LocalStorage disabled or sandbox
+    }
+
+    // Helper: Display Feedback Message
+    function showFeedback(type, message) {
+      const feedback = document.getElementById("loginFeedback");
+      const alertBox = document.getElementById("loginAlertBox");
+      const badge = document.getElementById("loginBadge");
+      const text = document.getElementById("loginMessageText");
+
+      if (!feedback || !alertBox || !badge || !text) return;
+
+      alertBox.className = type === "error" ? "flash-alert flash-error" : "flash-alert";
+      badge.textContent = type === "error" ? "Error" : "Success";
+      text.textContent = message;
+      feedback.style.display = "block";
+      feedback.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    // 4. Form Submission via auth.js loginUser()
+    if (loginForm && emailInput && passwordInput && submitBtn) {
+      loginForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+
+        if (!email || !password) {
+          showFeedback("error", "Please provide both your email address and password.");
+          return;
+        }
+
+        // Prevent duplicate submissions
+        submitBtn.disabled = true;
+        const originalBtnText = submitBtn.innerHTML;
+        submitBtn.textContent = "Signing In...";
+
+        // Hide previous feedback
+        const feedback = document.getElementById("loginFeedback");
+        if (feedback) feedback.style.display = "none";
+
+        try {
+          const res = await loginUser(email, password);
+
+          // Handle remember me (strictly email only, never credentials)
           try {
-            if (rememberCheckbox.checked) {
-              localStorage.setItem(STORAGE_KEY, emailInput.value.trim());
+            if (rememberCheckbox && rememberCheckbox.checked) {
+              localStorage.setItem(STORAGE_KEY, email);
             } else {
               localStorage.removeItem(STORAGE_KEY);
             }
-          } catch (e) {}
-        });
-      }
-    })();
-  </script>
+          } catch (storageErr) {}
+
+          showFeedback("success", (res.message || "Login successful!") + " Redirecting...");
+
+          // Redirect to homepage
+          setTimeout(function () {
+            window.location.href = "{{ url_for('home') }}";
+          }, 600);
+
+        } catch (err) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnText;
+          showFeedback("error", err.message || "Invalid email or password. Please try again.");
+        }
+      });
+    }
 </body>
 </html>

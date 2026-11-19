@@ -23,17 +23,37 @@
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}
-                    <div class="flash-message {{ category }}">
-                        {{ message }}
+                    <div class="flash-alert flash-{{ category }}" role="alert">
+                        <div class="flash-content">
+                            <span class="flash-badge">{{ category|capitalize }}</span>
+                            <p>{{ message }}</p>
+                        </div>
                     </div>
                 {% endfor %}
             {% endif %}
         {% endwith %}
 
-        <form method="POST" action="{{ url_for('register') }}">
+        <!-- Dynamic JS Registration Feedback Container -->
+        <div id="registerFeedback" style="display: none; margin-bottom: 16px;" aria-live="polite">
+            <div id="registerAlertBox" class="flash-alert" role="alert">
+                <div class="flash-content">
+                    <span id="registerBadge" class="flash-badge">Notice</span>
+                    <p id="registerMessageText"></p>
+                </div>
+                <button
+                    type="button"
+                    class="flash-close"
+                    aria-label="Dismiss notification"
+                    onclick="document.getElementById('registerFeedback').style.display='none'"
+                >
+                    &times;
+                </button>
+            </div>
+        </div>
+
+        <form id="registerForm" method="POST" action="{{ url_for('register') }}">
 
             <label for="name">Full Name:</label>
-
             <input
                 type="text"
                 id="name"
@@ -43,7 +63,6 @@
             >
 
             <label for="email">Email:</label>
-
             <input
                 type="email"
                 id="email"
@@ -53,28 +72,42 @@
             >
 
             <label for="password">Password:</label>
-
             <input
                 type="password"
                 id="password"
                 name="password"
-                placeholder="Create a password"
+                placeholder="Create a password (min 8 characters)"
+                minlength="8"
                 required
             >
 
             <label for="role">Register As:</label>
-
             <select id="role" name="role" required>
-
                 <option value="">Select your role</option>
-
                 <option value="Buyer">Buyer / Tenant</option>
-
                 <option value="Agent">Agent / Seller</option>
-
             </select>
 
-            <button type="submit">Register</button>
+            <!-- Agent Specific Fields -->
+            <div id="agentFields" style="display: none; margin-top: 10px;">
+                <label for="phone">Phone Number:</label>
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    placeholder="Enter your contact phone number"
+                >
+
+                <label for="agency_name">Agency Name:</label>
+                <input
+                    type="text"
+                    id="agency_name"
+                    name="agency_name"
+                    placeholder="Enter your agency name"
+                >
+            </div>
+
+            <button type="submit" id="registerSubmitBtn" style="margin-top: 15px;">Register</button>
 
         </form>
 
@@ -86,6 +119,106 @@
         <a href="{{ url_for('home') }}">Back to Home</a>
 
     </div>
+
+    <script type="module">
+        import { registerUser } from "{{ url_for('static', filename='js/auth.js') }}";
+
+        const roleSelect = document.getElementById("role");
+        const agentFields = document.getElementById("agentFields");
+        const registerForm = document.getElementById("registerForm");
+        const registerSubmitBtn = document.getElementById("registerSubmitBtn");
+
+        // Toggle Agent-specific fields
+        if (roleSelect && agentFields) {
+            roleSelect.addEventListener("change", function () {
+                if (this.value === "Agent") {
+                    agentFields.style.display = "block";
+                } else {
+                    agentFields.style.display = "none";
+                }
+            });
+        }
+
+        // Dynamic Feedback Helper
+        function showFeedback(type, message) {
+            const feedback = document.getElementById("registerFeedback");
+            const alertBox = document.getElementById("registerAlertBox");
+            const badge = document.getElementById("registerBadge");
+            const text = document.getElementById("registerMessageText");
+
+            if (!feedback || !alertBox || !badge || !text) return;
+
+            alertBox.className = type === "error" ? "flash-alert flash-error" : "flash-alert";
+            badge.textContent = type === "error" ? "Error" : "Success";
+            text.textContent = message;
+            feedback.style.display = "block";
+            feedback.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        if (registerForm) {
+            registerForm.addEventListener("submit", async function (e) {
+                e.preventDefault();
+
+                const name = document.getElementById("name").value.trim();
+                const email = document.getElementById("email").value.trim();
+                const password = document.getElementById("password").value;
+                const role = roleSelect.value;
+                const phoneInput = document.getElementById("phone");
+                const agencyNameInput = document.getElementById("agency_name");
+                const phone = phoneInput ? phoneInput.value.trim() : "";
+                const agency_name = agencyNameInput ? agencyNameInput.value.trim() : "";
+
+                // Client-side validations
+                if (!name || !email || !password || !role) {
+                    showFeedback("error", "All required fields must be filled.");
+                    return;
+                }
+
+                if (role !== "Buyer" && role !== "Agent") {
+                    showFeedback("error", "Invalid registration role. Only Buyer and Agent registration is allowed.");
+                    return;
+                }
+
+                if (password.length < 8) {
+                    showFeedback("error", "Password must contain at least 8 characters.");
+                    return;
+                }
+
+                // Prevent duplicate submission
+                registerSubmitBtn.disabled = true;
+                const originalBtnText = registerSubmitBtn.textContent;
+                registerSubmitBtn.textContent = "Creating Account...";
+
+                // Hide previous feedback
+                const feedback = document.getElementById("registerFeedback");
+                if (feedback) feedback.style.display = "none";
+
+                try {
+                    const res = await registerUser({
+                        name,
+                        email,
+                        password,
+                        role,
+                        phone,
+                        agency_name
+                    });
+
+                    showFeedback("success", (res.message || "Registration successful!") + " Redirecting to login...");
+                    registerForm.reset();
+                    if (agentFields) agentFields.style.display = "none";
+
+                    setTimeout(function () {
+                        window.location.href = "{{ url_for('login') }}";
+                    }, 1200);
+
+                } catch (err) {
+                    registerSubmitBtn.disabled = false;
+                    registerSubmitBtn.textContent = originalBtnText;
+                    showFeedback("error", err.message || "Registration failed. Please try again.");
+                }
+            });
+        }
+    </script>
 
 </body>
 

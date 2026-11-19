@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ property.title }} | EstateOne</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title id="pageTitle">Property Details | EstateOne</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3.1">
     <style>
         /* Scoped Enhancements for Property Details Page */
         .details-hero {
@@ -82,7 +82,7 @@
             grid-template-columns: 1.9fr 1.1fr;
             gap: 14px;
             height: 380px;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
         }
 
         .gallery-tile-modern {
@@ -96,6 +96,7 @@
             border: 1px solid rgba(49, 94, 73, 0.12);
             text-align: center;
             color: #234d38;
+            background: #eaf1ed;
             transition: transform 0.2s, box-shadow 0.2s;
         }
 
@@ -123,6 +124,56 @@
         .gallery-sub-tile-2 {
             background: radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.7), transparent 40%),
                         linear-gradient(135deg, #d8e8de 0%, #b9d8c4 100%);
+        }
+
+        .gallery-tile-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-tile-modern:hover .gallery-tile-img {
+            transform: scale(1.03);
+        }
+
+        .gallery-thumb-strip {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding: 4px 2px 14px;
+            margin-bottom: 24px;
+            scrollbar-width: thin;
+        }
+
+        .gallery-thumb-item {
+            width: 90px;
+            height: 65px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid transparent;
+            cursor: pointer;
+            opacity: 0.7;
+            background: #eef3ef;
+            transition: opacity 0.2s, border-color 0.2s, transform 0.2s;
+        }
+
+        .gallery-thumb-item.active {
+            border-color: #315e49;
+            opacity: 1;
+            transform: scale(1.04);
+        }
+
+        .gallery-thumb-item:hover {
+            opacity: 1;
+        }
+
+        .gallery-thumb-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .gallery-icon-box {
@@ -164,6 +215,7 @@
             font-weight: 700;
             letter-spacing: 1px;
             border-radius: 8px;
+            z-index: 2;
         }
 
         /* 2-Column Grid Layout */
@@ -694,6 +746,63 @@
             transform: translateY(-1px);
         }
 
+        /* Dynamic Loading, Error and Missing States */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .spin-icon {
+            animation: spin 1s linear infinite;
+            transform-origin: center;
+        }
+
+        .details-state-box {
+            background: #ffffff;
+            border: 1px solid #e1ece5;
+            border-radius: 16px;
+            padding: 60px 24px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(20, 43, 59, 0.04);
+            margin: 20px 0 40px;
+        }
+
+        .details-state-icon {
+            display: inline-grid;
+            place-items: center;
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            background: #edf6ef;
+            color: #315e49;
+            font-size: 32px;
+            margin: 0 auto 16px;
+        }
+
+        .details-state-icon.error {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .details-state-icon.not-found {
+            background: #f1f5f3;
+            color: #7b8981;
+        }
+
+        .details-state-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(20px, 2.5vw, 26px);
+            font-weight: 800;
+            color: #142b3b;
+            margin: 0 0 10px;
+        }
+
+        .details-state-desc {
+            color: #6a7b72;
+            font-size: 14px;
+            max-width: 480px;
+            margin: 0 auto 24px;
+            line-height: 1.6;
+        }
+
         /* Responsive Breakpoints */
         @media (max-width: 900px) {
             .details-grid-layout {
@@ -782,375 +891,383 @@
                 <span class="eyebrow-dot"></span>
                 DISCOVER YOUR NEXT ADDRESS
             </span>
-            <h1>{{ property.title }}</h1>
-            <p class="hero-description">
-                Explore property specifications, verified agent details, and send inquiries directly.
+            <h1 id="heroPropertyTitle">Loading Property Details...</h1>
+            <p class="hero-description" id="heroPropertyDesc">
+                Explore verified specifications, high-resolution photo gallery, and advisor representation.
             </p>
         </div>
     </header>
 
     <!-- MAIN CONTENT CONTAINER -->
-    <main class="details-container-wrap">
+    <main class="details-container-wrap" id="propertyDetailsMain">
 
-        <!-- BREADCRUMB & VERIFIED TAG BAR -->
-        <div class="details-nav-bar">
-            <div class="details-breadcrumb">
-                <a href="{{ url_for('home') }}">Home</a>
-                <span>/</span>
-                <span>{{ property.city }}</span>
-                <span>/</span>
-                <span>{{ property.property_type }}</span>
-                <span>/</span>
-                <span>Property #{{ property.property_id }}</span>
+        <!-- 1. LOADING STATE -->
+        <section id="detailsLoading" class="details-state-box" aria-live="polite">
+            <div class="details-state-icon" aria-hidden="true">
+                <svg class="spin-icon" width="36" height="36" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-dasharray="31.4 31.4" stroke-linecap="round"/>
+                </svg>
             </div>
+            <h2 class="details-state-title">Retrieving Property Specifications...</h2>
+            <p class="details-state-desc">Connecting to EstateOne MongoDB property service to retrieve live pricing, location, and verified advisor records.</p>
+        </section>
 
-            <div class="verified-badge-pill">
-                <span></span>
-                Verified EstateOne Listing
-            </div>
-        </div>
-
-        <!-- PHOTO GALLERY PRESENTATION -->
-        <section class="property-gallery-modern" aria-label="Property photo gallery">
-            <div class="gallery-tile-modern gallery-main-tile">
-                <span class="gallery-photo-tag">📷 MAIN PHOTO PREVIEW</span>
-                <div class="gallery-icon-box">⌂</div>
-                <strong style="font-size: 15px; color: #1e4431; margin-bottom: 4px;">
-                    {{ property.property_type }} Architecture
-                </strong>
-                <span style="font-size: 12px; color: #4e735d;">
-                    {{ property.locality }}, {{ property.city }}
-                </span>
-            </div>
-
-            <div class="gallery-stack-tile">
-                <div class="gallery-tile-modern gallery-sub-tile-1">
-                    <span class="gallery-photo-tag" style="font-size: 9px; padding: 4px 8px;">INTERIOR VIEW</span>
-                    <div class="gallery-icon-box-sm">▧</div>
-                    <strong style="font-size: 13px; color: #1e4431;">
-                        {{ property.rooms }} Room Layout
-                    </strong>
-                    <span style="font-size: 11px; color: #4e735d;">Living & Bedroom Spaces</span>
-                </div>
-
-                <div class="gallery-tile-modern gallery-sub-tile-2">
-                    <span class="gallery-photo-tag" style="font-size: 9px; padding: 4px 8px;">FLOORPLAN SPECS</span>
-                    <div class="gallery-icon-box-sm">↔</div>
-                    <strong style="font-size: 13px; color: #1e4431;">
-                        {{ property.area_sqft }} sq. ft.
-                    </strong>
-                    <span style="font-size: 11px; color: #4e735d;">Super Built-up Area</span>
-                </div>
+        <!-- 2. NOT FOUND STATE (404) -->
+        <section id="detailsNotFound" class="details-state-box" style="display: none;" aria-live="assertive">
+            <div class="details-state-icon not-found" aria-hidden="true">⌂</div>
+            <h2 class="details-state-title">Property Not Found</h2>
+            <p class="details-state-desc">The property listing you requested does not exist in our active portfolio, may have been unlisted, or has an invalid reference ID.</p>
+            <div>
+                <a href="{{ url_for('home') }}" class="btn btn-navy" style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; text-decoration: none; border-radius: 9px; font-weight: 800;">
+                    ← Browse Available Listings
+                </a>
             </div>
         </section>
 
-        <!-- 2-COLUMN MAIN GRID -->
-        <section class="details-grid-layout">
+        <!-- 3. ERROR STATE (500 / Network Error) -->
+        <section id="detailsError" class="details-state-box" style="display: none;" aria-live="assertive">
+            <div class="details-state-icon error" aria-hidden="true">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+            </div>
+            <h2 class="details-state-title" id="detailsErrorTitle">Unable to Load Property</h2>
+            <p class="details-state-desc" id="detailsErrorMessage">We encountered a communication failure while retrieving this listing from the database.</p>
+            <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                <button type="button" id="retryDetailsBtn" class="btn btn-navy" style="padding: 12px 24px; border-radius: 9px; font-weight: 800; cursor: pointer;">
+                    Retry Connection
+                </button>
+                <a href="{{ url_for('home') }}" class="btn btn-outline-navy" style="padding: 12px 24px; border-radius: 9px; font-weight: 800; text-decoration: none;">
+                    Back to Listings
+                </a>
+            </div>
+        </section>
 
-            <!-- LEFT PRIMARY COLUMN -->
-            <div class="details-main-column">
+        <!-- 4. DYNAMIC DETAILS CONTENT -->
+        <div id="detailsContent" style="display: none;">
 
-                <!-- 1. TITLE & PRICE CARD -->
-                <div class="details-white-card">
+            <!-- BREADCRUMB & VERIFIED TAG BAR -->
+            <div class="details-nav-bar">
+                <div class="details-breadcrumb">
+                    <a href="{{ url_for('home') }}">Home</a>
+                    <span>/</span>
+                    <span id="breadcrumbCity">City</span>
+                    <span>/</span>
+                    <span id="breadcrumbType">Property</span>
+                    <span>/</span>
+                    <span id="breadcrumbId">Property</span>
+                </div>
 
-                    <!-- Listing Meta Tags -->
-                    <div class="details-tags-wrap">
-                        <span class="tag-pill tag-type">{{ property.property_type }}</span>
-                        <span class="tag-pill tag-listing">For {{ property.listing_type }}</span>
-                        <span class="tag-pill tag-status available">
-                            ● {{ property.status }}
-                        </span>
+                <div class="verified-badge-pill">
+                    <span></span>
+                    Verified EstateOne Listing
+                </div>
+            </div>
+
+            <!-- PHOTO GALLERY PRESENTATION -->
+            <section class="property-gallery-modern" id="propertyGallerySection" aria-label="Property photo gallery">
+                <div class="gallery-tile-modern gallery-main-tile" id="galleryMainTile">
+                    <span class="gallery-photo-tag">📷 MAIN PHOTO PREVIEW</span>
+                    <div class="gallery-icon-box">⌂</div>
+                    <strong style="font-size: 15px; color: #1e4431; margin-bottom: 4px;">Architecture</strong>
+                    <span style="font-size: 12px; color: #4e735d;">Location</span>
+                </div>
+
+                <div class="gallery-stack-tile" id="galleryStackTile">
+                    <div class="gallery-tile-modern gallery-sub-tile-1" id="gallerySubTile1">
+                        <span class="gallery-photo-tag" style="font-size: 9px; padding: 4px 8px;">INTERIOR VIEW</span>
+                        <div class="gallery-icon-box-sm">▧</div>
+                        <strong style="font-size: 13px; color: #1e4431;">Room Layout</strong>
+                        <span style="font-size: 11px; color: #4e735d;">Living &amp; Bedroom Spaces</span>
                     </div>
 
-                    <!-- Title -->
-                    <h1 class="details-title-heading">{{ property.title }}</h1>
+                    <div class="gallery-tile-modern gallery-sub-tile-2" id="gallerySubTile2">
+                        <span class="gallery-photo-tag" style="font-size: 9px; padding: 4px 8px;">FLOORPLAN SPECS</span>
+                        <div class="gallery-icon-box-sm">↔</div>
+                        <strong style="font-size: 13px; color: #1e4431;">Super Area</strong>
+                        <span style="font-size: 11px; color: #4e735d;">Super Built-up Area</span>
+                    </div>
+                </div>
+            </section>
 
-                    <!-- Location with Pin -->
-                    <p class="details-location-sub">
-                        <span>⌖</span>
-                        {% if property.locality and property.locality|lower != property.city|lower %}
-                            {{ property.locality }}, {{ property.city }}
-                        {% else %}
-                            {{ property.city }}
-                        {% endif %}
-                    </p>
+            <!-- INTERACTIVE THUMBNAIL STRIP (FOR MULTI-IMAGE GALLERIES) -->
+            <div class="gallery-thumb-strip" id="galleryThumbStrip" style="display: none;" aria-label="Photo thumbnails"></div>
 
-                    <!-- Price Highlight Banner -->
-                    <div class="price-highlight-banner">
-                        <div>
-                            <span style="font-size: 11px; letter-spacing: 1.2px; font-weight: 700; color: #9bc7b8;">
-                                LISTED PRICE
-                            </span>
-                            <div class="price-banner-amount">
-                                ₹{{ "{:,.0f}".format(property.price) }}
-                                <span class="price-banner-period">
-                                    {% if property.listing_type == "Rent" %}
-                                        / month
-                                    {% else %}
-                                        asking price
-                                    {% endif %}
+            <!-- 2-COLUMN MAIN GRID -->
+            <section class="details-grid-layout">
+
+                <!-- LEFT PRIMARY COLUMN -->
+                <div class="details-main-column">
+
+                    <!-- 1. TITLE & PRICE CARD -->
+                    <div class="details-white-card">
+
+                        <!-- Listing Meta Tags -->
+                        <div class="details-tags-wrap">
+                            <span class="tag-pill tag-type" id="tagPropertyType">Apartment</span>
+                            <span class="tag-pill tag-listing" id="tagListingType">For Sale</span>
+                            <span class="tag-pill tag-status available" id="tagPropertyStatus">● Available</span>
+                        </div>
+
+                        <!-- Title -->
+                        <h1 class="details-title-heading" id="propertyMainTitle">Property Title</h1>
+
+                        <!-- Location with Pin -->
+                        <p class="details-location-sub" id="propertyLocationSub">
+                            <span>⌖</span>
+                            <span id="propertyLocationText">City Location</span>
+                        </p>
+
+                        <!-- Price Highlight Banner -->
+                        <div class="price-highlight-banner">
+                            <div>
+                                <span style="font-size: 11px; letter-spacing: 1.2px; font-weight: 700; color: #9bc7b8;">
+                                    LISTED PRICE
                                 </span>
+                                <div class="price-banner-amount">
+                                    <span id="priceBannerAmount">₹0</span>
+                                    <span class="price-banner-period" id="priceBannerPeriod">asking price</span>
+                                </div>
+                            </div>
+
+                            <div class="price-ref-badge">
+                                <span>PROPERTY REFERENCE</span>
+                                <strong id="priceRefId">#—</strong>
                             </div>
                         </div>
 
-                        <div class="price-ref-badge">
-                            <span>PROPERTY REFERENCE</span>
-                            <strong>#{{ property.property_id }}</strong>
+                    </div>
+
+                    <!-- 2. KEY SPECIFICATIONS -->
+                    <div class="details-white-card">
+                        <div style="margin-bottom: 16px;">
+                            <span style="font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #728479;">
+                                AT A GLANCE
+                            </span>
+                            <h2 style="font-family: 'Manrope', sans-serif; font-size: 21px; font-weight: 800; color: #142b3b; margin: 4px 0 0;">
+                                Key Specifications
+                            </h2>
+                        </div>
+
+                        <div class="features-grid-custom">
+                            <!-- Super Area -->
+                            <div class="feature-card-item">
+                                <div class="feature-icon-square">↔</div>
+                                <div>
+                                    <span class="feature-card-label">SUPER AREA</span>
+                                    <span class="feature-card-value" id="specArea">— sq. ft.</span>
+                                </div>
+                            </div>
+
+                            <!-- Rooms -->
+                            <div class="feature-card-item">
+                                <div class="feature-icon-square">▦</div>
+                                <div>
+                                    <span class="feature-card-label">ROOM CONFIGURATION</span>
+                                    <span class="feature-card-value" id="specRooms">— Bedrooms / Rooms</span>
+                                </div>
+                            </div>
+
+                            <!-- Property Type -->
+                            <div class="feature-card-item">
+                                <div class="feature-icon-square">⌂</div>
+                                <div>
+                                    <span class="feature-card-label">PROPERTY CATEGORY</span>
+                                    <span class="feature-card-value" id="specCategory">—</span>
+                                </div>
+                            </div>
+
+                            <!-- Listing Type -->
+                            <div class="feature-card-item">
+                                <div class="feature-icon-square">₹</div>
+                                <div>
+                                    <span class="feature-card-label">TRANSACTION TYPE</span>
+                                    <span class="feature-card-value" id="specTransaction">Available For Sale</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                </div>
+                    <!-- 3. ABOUT THIS PROPERTY & HIGHLIGHTS -->
+                    <div class="details-white-card">
+                        <div style="margin-bottom: 12px;">
+                            <span style="font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #728479;">
+                                PROPERTY OVERVIEW
+                            </span>
+                            <h2 style="font-family: 'Manrope', sans-serif; font-size: 21px; font-weight: 800; color: #142b3b; margin: 4px 0 0;">
+                                About this Property
+                            </h2>
+                        </div>
 
-                <!-- 2. ATTRACTIVE PROPERTY FEATURE CARDS -->
-                <div class="details-white-card">
-                    <div style="margin-bottom: 16px;">
-                        <span style="font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #728479;">
-                            AT A GLANCE
-                        </span>
-                        <h2 style="font-family: 'Manrope', sans-serif; font-size: 21px; font-weight: 800; color: #142b3b; margin: 4px 0 0;">
-                            Key Specifications
-                        </h2>
+                        <p style="color: #55685e; font-size: 13px; line-height: 1.8; margin: 0 0 16px; white-space: pre-line;" id="propertyDescriptionText">
+                            Property description details...
+                        </p>
+
+                        <div class="overview-bullets">
+                            <div class="overview-bullet">
+                                <span>✓</span> <span id="bulletCity">Prime location</span>
+                            </div>
+                            <div class="overview-bullet">
+                                <span>✓</span> <span id="bulletArea">Generous layout</span>
+                            </div>
+                            <div class="overview-bullet">
+                                <span>✓</span> <span id="bulletStatus">Verified listing status: Available</span>
+                            </div>
+                            <div class="overview-bullet">
+                                <span>✓</span> Direct inquiry &amp; tour scheduling
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="features-grid-custom">
-                        <!-- Super Area -->
-                        <div class="feature-card-item">
-                            <div class="feature-icon-square">↔</div>
+                    <!-- 4. LOCATION & ADDRESS SECTION -->
+                    <div class="details-white-card">
+                        <div style="margin-bottom: 12px;">
+                            <span style="font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #728479;">
+                                WHERE YOU'LL FIND IT
+                            </span>
+                            <h2 style="font-family: 'Manrope', sans-serif; font-size: 21px; font-weight: 800; color: #142b3b; margin: 4px 0 0;">
+                                Location Details
+                            </h2>
+                        </div>
+
+                        <div class="location-box-custom">
+                            <div class="location-icon-bubble">⌖</div>
                             <div>
-                                <span class="feature-card-label">SUPER AREA</span>
-                                <span class="feature-card-value">{{ property.area_sqft }} sq. ft.</span>
-                            </div>
-                        </div>
-
-                        <!-- Rooms -->
-                        <div class="feature-card-item">
-                            <div class="feature-icon-square">▦</div>
-                            <div>
-                                <span class="feature-card-label">ROOM CONFIGURATION</span>
-                                <span class="feature-card-value">{{ property.rooms }} Bedrooms / Rooms</span>
-                            </div>
-                        </div>
-
-                        <!-- Property Type -->
-                        <div class="feature-card-item">
-                            <div class="feature-icon-square">⌂</div>
-                            <div>
-                                <span class="feature-card-label">PROPERTY CATEGORY</span>
-                                <span class="feature-card-value">{{ property.property_type }}</span>
-                            </div>
-                        </div>
-
-                        <!-- Listing Type -->
-                        <div class="feature-card-item">
-                            <div class="feature-icon-square">₹</div>
-                            <div>
-                                <span class="feature-card-label">TRANSACTION TYPE</span>
-                                <span class="feature-card-value">Available For {{ property.listing_type }}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 3. ABOUT THIS HOME & HIGHLIGHTS -->
-                <div class="details-white-card">
-                    <div style="margin-bottom: 12px;">
-                        <span style="font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #728479;">
-                            PROPERTY OVERVIEW
-                        </span>
-                        <h2 style="font-family: 'Manrope', sans-serif; font-size: 21px; font-weight: 800; color: #142b3b; margin: 4px 0 0;">
-                            About this Property
-                        </h2>
-                    </div>
-
-                    <p style="color: #55685e; font-size: 13px; line-height: 1.8; margin: 0 0 16px;">
-                        This well-appointed <strong>{{ property.property_type }}</strong> offers 
-                        <strong>{{ property.area_sqft }} sq. ft.</strong> of thoughtfully designed space featuring 
-                        <strong>{{ property.rooms }} rooms</strong> in the desirable area of 
-                        <strong>{{ property.locality }}, {{ property.city }}</strong>. 
-                        Listed directly for <strong>{{ property.listing_type|lower }}</strong>, it provides an exceptional 
-                        opportunity for buyers or tenants seeking quality accommodation backed by verified agent representation.
-                    </p>
-
-                    <div class="overview-bullets">
-                        <div class="overview-bullet">
-                            <span>✓</span> Prime location in {{ property.city }}
-                        </div>
-                        <div class="overview-bullet">
-                            <span>✓</span> Generous {{ property.area_sqft }} sq. ft. plan
-                        </div>
-                        <div class="overview-bullet">
-                            <span>✓</span> Verified listing status: {{ property.status }}
-                        </div>
-                        <div class="overview-bullet">
-                            <span>✓</span> Direct inquiry & tour scheduling
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 4. LOCATION & ADDRESS SECTION -->
-                <div class="details-white-card">
-                    <div style="margin-bottom: 12px;">
-                        <span style="font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #728479;">
-                            WHERE YOU'LL FIND IT
-                        </span>
-                        <h2 style="font-family: 'Manrope', sans-serif; font-size: 21px; font-weight: 800; color: #142b3b; margin: 4px 0 0;">
-                            Location Details
-                        </h2>
-                    </div>
-
-                    <div class="location-box-custom">
-                        <div class="location-icon-bubble">⌖</div>
-                        <div>
-                            <strong style="color: #142b3b; font-size: 15px; display: block; margin-bottom: 4px;">
-                                {{ property.locality }}, {{ property.city }}
-                            </strong>
-                            {% if property.address %}
-                                <p style="color: #6a7b72; font-size: 13px; line-height: 1.6; margin: 0;">
-                                    {{ property.address }}
-                                </p>
-                            {% else %}
-                                <p style="color: #83938b; font-size: 13px; margin: 0;">
+                                <strong style="color: #142b3b; font-size: 15px; display: block; margin-bottom: 4px;" id="locationTitle">
+                                    Locality, City
+                                </strong>
+                                <p style="color: #6a7b72; font-size: 13px; line-height: 1.6; margin: 0;" id="locationAddress">
                                     Street address details are available upon contacting the agent.
                                 </p>
-                            {% endif %}
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- 5. INQUIRY FORM SECTION -->
-                <div class="inquiry-card-custom" id="inquiry">
-                    <!-- FLASH MESSAGES -->
-                    {% with messages = get_flashed_messages(with_categories=true) %}
-                        {% if messages %}
-                            {% for category, message in messages %}
-                                <div class="flash-message {{ category }}">
-                                    {{ message }}
+                    <!-- 5. INQUIRY FORM SECTION -->
+                    <div class="inquiry-card-custom" id="inquiry">
+                        <div class="inquiry-card-heading">
+                            <span style="font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #587364;">
+                                CONNECT WITH LISTING AGENT
+                            </span>
+                            <h2>Interested in this property?</h2>
+                            <p>
+                                Send a direct inquiry to <strong id="inquiryAgentName">the listing advisor</strong> to schedule a viewing or request more details.
+                            </p>
+                        </div>
+
+                        <form id="inquiryForm" method="POST" action="#">
+                            <div class="inquiry-form-fields">
+                                <div class="inquiry-input-group">
+                                    <label for="inquiry_user_name">YOUR FULL NAME *</label>
+                                    <input
+                                        type="text"
+                                        id="inquiry_user_name"
+                                        name="user_name"
+                                        placeholder="e.g. Rahul Sharma"
+                                        maxlength="100"
+                                        required
+                                    >
                                 </div>
-                            {% endfor %}
-                        {% endif %}
-                    {% endwith %}
 
-                    <div class="inquiry-card-heading">
-                        <span style="font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #587364;">
-                            CONNECT WITH LISTING AGENT
-                        </span>
-                        <h2>Interested in this property?</h2>
-                        <p>
-                            Send a direct message to <strong>{{ property.agent_name }}</strong> to schedule a viewing or request more details.
-                        </p>
+                                <div class="inquiry-input-group">
+                                    <label for="inquiry_phone">CONTACT PHONE NUMBER *</label>
+                                    <input
+                                        type="tel"
+                                        id="inquiry_phone"
+                                        name="phone"
+                                        placeholder="e.g. +91 98765 43210"
+                                        maxlength="20"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="inquiry-input-group">
+                                    <label for="inquiry_message">MESSAGE / INQUIRY DETAILS *</label>
+                                    <textarea
+                                        id="inquiry_message"
+                                        name="message"
+                                        placeholder="Hello, I am interested in this listing. Please share more details and availability for a visit."
+                                        rows="4"
+                                        maxlength="255"
+                                        required
+                                    ></textarea>
+                                </div>
+
+                                <button type="submit" class="btn-send-inquiry" id="inquirySubmitBtn">
+                                    Submit Property Inquiry →
+                                </button>
+                            </div>
+                        </form>
                     </div>
 
-                    <form action="{{ url_for('property_details', property_id=property.property_id) }}" method="POST">
-                        <div class="inquiry-form-fields">
-                            <div class="inquiry-input-group">
-                                <label for="user_name">YOUR FULL NAME *</label>
-                                <input
-                                    type="text"
-                                    id="user_name"
-                                    name="user_name"
-                                    placeholder="e.g. Rahul Sharma"
-                                    maxlength="100"
-                                    required
-                                >
-                            </div>
-
-                            <div class="inquiry-input-group">
-                                <label for="phone">CONTACT PHONE NUMBER *</label>
-                                <input
-                                    type="tel"
-                                    id="phone"
-                                    name="phone"
-                                    placeholder="e.g. +91 98765 43210"
-                                    maxlength="20"
-                                    required
-                                >
-                            </div>
-
-                            <div class="inquiry-input-group">
-                                <label for="message">MESSAGE / INQUIRY DETAILS *</label>
-                                <textarea
-                                    id="message"
-                                    name="message"
-                                    placeholder="Hello, I am interested in property #{{ property.property_id }} ({{ property.title }}) in {{ property.city }}. Please share more details and availability for a visit."
-                                    rows="4"
-                                    maxlength="255"
-                                    required
-                                ></textarea>
-                            </div>
-
-                            <button type="submit" class="btn-send-inquiry">
-                                Submit Property Inquiry →
-                            </button>
-                        </div>
-                    </form>
                 </div>
 
-            </div>
-
-            <!-- RIGHT COLUMN: STICKY AGENT CONTACT CARD -->
-            <aside class="sticky-agent-card">
-                <div class="agent-card-header">
-                    <span class="agent-card-kicker">VERIFIED AGENT</span>
-                    <h2>Contact Agent</h2>
-                    <p>Connect directly with the verified partner managing this listing.</p>
-                    <div class="agent-badge-row">
-                        <span>✓</span> EstateOne Verified Partner
-                    </div>
-                </div>
-
-                <div class="agent-profile-box">
-                    <div class="agent-avatar-circle">
-                        {{ property.agent_name[0] | upper }}
-                    </div>
-
-                    <div class="agent-profile-text">
-                        <strong>{{ property.agent_name }}</strong>
-                        <small>Listing Agent</small>
-                    </div>
-                </div>
-
-                <div class="agent-contact-rows">
-                    <!-- Telephone Contact -->
-                    <div class="agent-contact-row-item">
-                        <div class="icon">☎</div>
-                        <div>
-                            <span>DIRECT PHONE</span>
-                            <a href="tel:{{ property.agent_phone }}">
-                                {{ property.agent_phone }}
-                            </a>
+                <!-- RIGHT COLUMN: STICKY AGENT CONTACT CARD -->
+                <aside class="sticky-agent-card">
+                    <div class="agent-card-header">
+                        <span class="agent-card-kicker">VERIFIED ADVISOR</span>
+                        <h2>Contact Advisor</h2>
+                        <p>Connect directly with the verified partner managing this listing.</p>
+                        <div class="agent-badge-row">
+                            <span>✓</span> EstateOne Verified Partner
                         </div>
                     </div>
 
-                    <!-- Email Contact (if provided) -->
-                    {% if property.agent_email %}
-                    <div class="agent-contact-row-item">
-                        <div class="icon">✉</div>
-                        <div>
-                            <span>EMAIL ADDRESS</span>
-                            <a href="mailto:{{ property.agent_email }}">
-                                {{ property.agent_email }}
-                            </a>
+                    <div class="agent-profile-box">
+                        <div class="agent-avatar-circle" id="agentAvatar">
+                            E
+                        </div>
+
+                        <div class="agent-profile-text">
+                            <strong id="agentName">EstateOne Advisory</strong>
+                            <small id="agentAgency">Listing Agent</small>
                         </div>
                     </div>
-                    {% endif %}
-                </div>
 
-                <!-- Direct Call Button -->
-                <a class="btn-call-agent" href="tel:{{ property.agent_phone }}">
-                    <span>☎</span> Call Agent Directly
-                </a>
+                    <div class="agent-contact-rows">
+                        <!-- Telephone Contact -->
+                        <div class="agent-contact-row-item" id="agentPhoneRow">
+                            <div class="icon">☎</div>
+                            <div>
+                                <span>DIRECT PHONE</span>
+                                <a href="tel:+918040000000" id="agentPhoneLink">
+                                    +91 80 4000 0000
+                                </a>
+                            </div>
+                        </div>
 
-                <!-- Inquiry Shortcut Button -->
-                <a class="btn-call-agent" href="#inquiry" style="background: transparent; color: #315e49; border: 1px solid #c8ded0; margin-top: 10px;">
-                    <span>✉</span> Send Inquiry Online
-                </a>
+                        <!-- Email Contact (if provided) -->
+                        <div class="agent-contact-row-item" id="agentEmailRow" style="display: none;">
+                            <div class="icon">✉</div>
+                            <div>
+                                <span>EMAIL ADDRESS</span>
+                                <a href="mailto:advisor@estateone.com" id="agentEmailLink">
+                                    advisor@estateone.com
+                                </a>
+                            </div>
+                        </div>
+                    </div>
 
-                <p class="agent-reassurance-note">
-                    Have questions about pricing or terms? Contact the agent directly for quick assistance.
-                </p>
-            </aside>
+                    <!-- Direct Call Button -->
+                    <a class="btn-call-agent" id="btnCallAgent" href="tel:+918040000000">
+                        <span>☎</span> Call Advisor Directly
+                    </a>
 
-        </section>
+                    <!-- Inquiry Shortcut Button -->
+                    <a class="btn-call-agent" href="#inquiry" style="background: transparent; color: #315e49; border: 1px solid #c8ded0; margin-top: 10px;">
+                        <span>✉</span> Send Inquiry Online
+                    </a>
+
+                    <p class="agent-reassurance-note">
+                        Have questions about pricing or terms? Contact the advisor directly for verified, transparent assistance.
+                    </p>
+                </aside>
+
+            </section>
+
+        </div>
 
     </main>
 
@@ -1169,5 +1286,470 @@
         </span>
     </footer>
 
+    <script type="module">
+        import { getPropertyDetails } from "{{ url_for('static', filename='js/properties.js') }}";
+        import { getImageUrl } from "{{ url_for('static', filename='js/images.js') }}";
+
+        // Element References
+        const pageTitle = document.getElementById("pageTitle");
+        const heroPropertyTitle = document.getElementById("heroPropertyTitle");
+        const heroPropertyDesc = document.getElementById("heroPropertyDesc");
+
+        const detailsLoading = document.getElementById("detailsLoading");
+        const detailsNotFound = document.getElementById("detailsNotFound");
+        const detailsError = document.getElementById("detailsError");
+        const detailsErrorTitle = document.getElementById("detailsErrorTitle");
+        const detailsErrorMessage = document.getElementById("detailsErrorMessage");
+        const retryDetailsBtn = document.getElementById("retryDetailsBtn");
+        const detailsContent = document.getElementById("detailsContent");
+
+        const breadcrumbCity = document.getElementById("breadcrumbCity");
+        const breadcrumbType = document.getElementById("breadcrumbType");
+        const breadcrumbId = document.getElementById("breadcrumbId");
+
+        const galleryMainTile = document.getElementById("galleryMainTile");
+        const gallerySubTile1 = document.getElementById("gallerySubTile1");
+        const gallerySubTile2 = document.getElementById("gallerySubTile2");
+        const galleryThumbStrip = document.getElementById("galleryThumbStrip");
+
+        const tagPropertyType = document.getElementById("tagPropertyType");
+        const tagListingType = document.getElementById("tagListingType");
+        const tagPropertyStatus = document.getElementById("tagPropertyStatus");
+        const propertyMainTitle = document.getElementById("propertyMainTitle");
+        const propertyLocationText = document.getElementById("propertyLocationText");
+        const priceBannerAmount = document.getElementById("priceBannerAmount");
+        const priceBannerPeriod = document.getElementById("priceBannerPeriod");
+        const priceRefId = document.getElementById("priceRefId");
+
+        const specArea = document.getElementById("specArea");
+        const specRooms = document.getElementById("specRooms");
+        const specCategory = document.getElementById("specCategory");
+        const specTransaction = document.getElementById("specTransaction");
+
+        const propertyDescriptionText = document.getElementById("propertyDescriptionText");
+        const bulletCity = document.getElementById("bulletCity");
+        const bulletArea = document.getElementById("bulletArea");
+        const bulletStatus = document.getElementById("bulletStatus");
+
+        const locationTitle = document.getElementById("locationTitle");
+        const locationAddress = document.getElementById("locationAddress");
+
+        const inquiryAgentName = document.getElementById("inquiryAgentName");
+        const inquiryMessage = document.getElementById("inquiryMessage");
+        const inquiryForm = document.getElementById("inquiryForm");
+
+        const agentAvatar = document.getElementById("agentAvatar");
+        const agentNameEl = document.getElementById("agentName");
+        const agentAgencyEl = document.getElementById("agentAgency");
+        const agentPhoneRow = document.getElementById("agentPhoneRow");
+        const agentPhoneLink = document.getElementById("agentPhoneLink");
+        const agentEmailRow = document.getElementById("agentEmailRow");
+        const agentEmailLink = document.getElementById("agentEmailLink");
+        const btnCallAgent = document.getElementById("btnCallAgent");
+
+        function escapeHtml(str) {
+            if (str === undefined || str === null) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatNumber(val) {
+            const num = Number(val);
+            if (isNaN(num)) return '0';
+            return num.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+        }
+
+        function formatPrice(val, listingType) {
+            const num = Number(val);
+            if (isNaN(num)) return '₹0';
+            const formatted = '₹' + num.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+            return formatted;
+        }
+
+        function getPropertyIdFromUrl() {
+            // 1. Check URL query parameters (?property_id=... or ?id=...)
+            const params = new URLSearchParams(window.location.search);
+            const queryId = params.get('property_id') || params.get('id');
+            if (queryId && queryId.trim()) {
+                return queryId.trim();
+            }
+
+            // 2. Check path segments (/property/<property_id>)
+            const pathParts = window.location.pathname.split('/').filter(Boolean);
+            if (pathParts.length > 0) {
+                const last = pathParts[pathParts.length - 1];
+                if (last && last !== 'property' && last !== 'property_details' && !last.endsWith('.html')) {
+                    return last;
+                }
+            }
+
+            return null;
+        }
+
+        function getFallbackImage(property) {
+            const ptype = String(property.property_type || 'Apartment').toLowerCase();
+            let num = 0;
+            if (property.property_id && typeof property.property_id === 'string') {
+                for (let i = 0; i < property.property_id.length; i++) {
+                    num = (num + property.property_id.charCodeAt(i)) % 3;
+                }
+            }
+
+            if (ptype.includes('house') || ptype.includes('villa')) {
+                const houseImgs = [
+                    'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1200&q=80',
+                    'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80',
+                    'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80'
+                ];
+                return houseImgs[num];
+            } else if (ptype.includes('plot')) {
+                return 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80';
+            } else if (ptype.includes('room') || ptype.includes('pg') || ptype.includes('hostel')) {
+                const roomImgs = [
+                    'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=80',
+                    'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1200&q=80',
+                    'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=80'
+                ];
+                return roomImgs[num];
+            } else {
+                const aptImgs = [
+                    'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80',
+                    'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80',
+                    'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80'
+                ];
+                return aptImgs[num];
+            }
+        }
+
+        function renderGallery(property) {
+            if (!galleryMainTile || !gallerySubTile1 || !gallerySubTile2) return;
+
+            const images = Array.isArray(property.images) ? property.images : [];
+            const validImageUrls = images
+                .filter(img => img && (img.file_id || typeof img === 'string'))
+                .map(img => typeof img === 'string' ? img : getImageUrl(img.file_id));
+
+            function setMainImage(url, index) {
+                galleryMainTile.innerHTML = `
+                    <img src="${escapeHtml(url)}" alt="Photo ${index + 1} of ${escapeHtml(property.title || 'Property')}" class="gallery-tile-img" />
+                    <span class="gallery-photo-tag">📷 PHOTO ${index + 1} OF ${validImageUrls.length}</span>
+                `;
+                if (galleryThumbStrip) {
+                    galleryThumbStrip.querySelectorAll('.gallery-thumb-item').forEach((el, idx) => {
+                        el.classList.toggle('active', idx === index);
+                    });
+                }
+            }
+
+            if (validImageUrls.length === 0) {
+                const fallbackUrl = getFallbackImage(property);
+                galleryMainTile.innerHTML = `
+                    <img src="${escapeHtml(fallbackUrl)}" alt="${escapeHtml(property.title || 'Property')}" class="gallery-tile-img" />
+                    <span class="gallery-photo-tag">📷 ARCHITECTURAL PREVIEW</span>
+                `;
+                gallerySubTile1.innerHTML = `
+                    <span class="gallery-photo-tag" style="font-size: 9px; padding: 4px 8px;">LAYOUT SPEC</span>
+                    <div class="gallery-icon-box-sm">▧</div>
+                    <strong style="font-size: 13px; color: #1e4431;">
+                        ${escapeHtml(property.rooms ? property.rooms + ' Room Layout' : property.property_type || 'Residences')}
+                    </strong>
+                    <span style="font-size: 11px; color: #4e735d;">Living &amp; Bedroom Spaces</span>
+                `;
+                gallerySubTile1.onclick = null;
+                gallerySubTile2.innerHTML = `
+                    <span class="gallery-photo-tag" style="font-size: 9px; padding: 4px 8px;">BUILT-UP AREA</span>
+                    <div class="gallery-icon-box-sm">↔</div>
+                    <strong style="font-size: 13px; color: #1e4431;">
+                        ${escapeHtml(formatNumber(property.area_sqft))} sq. ft.
+                    </strong>
+                    <span style="font-size: 11px; color: #4e735d;">Super Built-up Area</span>
+                `;
+                gallerySubTile2.onclick = null;
+                if (galleryThumbStrip) galleryThumbStrip.style.display = 'none';
+                return;
+            }
+
+            // Set main photo
+            setMainImage(validImageUrls[0], 0);
+
+            // Sub-tile 1
+            if (validImageUrls.length >= 2) {
+                gallerySubTile1.innerHTML = `
+                    <img src="${escapeHtml(validImageUrls[1])}" alt="Photo 2" class="gallery-tile-img" style="cursor: pointer;" />
+                    <span class="gallery-photo-tag" style="font-size: 9px; padding: 4px 8px;">PHOTO 2</span>
+                `;
+                gallerySubTile1.onclick = () => setMainImage(validImageUrls[1], 1);
+            } else {
+                gallerySubTile1.innerHTML = `
+                    <span class="gallery-photo-tag" style="font-size: 9px; padding: 4px 8px;">LAYOUT SPEC</span>
+                    <div class="gallery-icon-box-sm">▧</div>
+                    <strong style="font-size: 13px; color: #1e4431;">${escapeHtml(property.rooms ? property.rooms + ' Room Layout' : property.property_type || 'Residences')}</strong>
+                    <span style="font-size: 11px; color: #4e735d;">Living &amp; Bedroom Spaces</span>
+                `;
+                gallerySubTile1.onclick = null;
+            }
+
+            // Sub-tile 2
+            if (validImageUrls.length >= 3) {
+                const extraCount = validImageUrls.length - 3;
+                gallerySubTile2.innerHTML = `
+                    <img src="${escapeHtml(validImageUrls[2])}" alt="Photo 3" class="gallery-tile-img" style="cursor: pointer;" />
+                    <span class="gallery-photo-tag" style="font-size: 9px; padding: 4px 8px;">PHOTO 3</span>
+                    ${extraCount > 0 ? `<div style="position: absolute; inset: 0; background: rgba(14, 36, 51, 0.65); display: flex; align-items: center; justify-content: center; color: #ffffff; font-weight: 800; font-size: 15px; cursor: pointer;">+${extraCount} More Photos</div>` : ''}
+                `;
+                gallerySubTile2.onclick = () => setMainImage(validImageUrls[2], 2);
+            } else {
+                gallerySubTile2.innerHTML = `
+                    <span class="gallery-photo-tag" style="font-size: 9px; padding: 4px 8px;">FLOORPLAN SPECS</span>
+                    <div class="gallery-icon-box-sm">↔</div>
+                    <strong style="font-size: 13px; color: #1e4431;">${escapeHtml(formatNumber(property.area_sqft))} sq. ft.</strong>
+                    <span style="font-size: 11px; color: #4e735d;">Super Built-up Area</span>
+                `;
+                gallerySubTile2.onclick = null;
+            }
+
+            // Multi-image thumbnail carousel
+            if (galleryThumbStrip && validImageUrls.length > 1) {
+                galleryThumbStrip.innerHTML = validImageUrls.map((url, idx) => `
+                    <div class="gallery-thumb-item ${idx === 0 ? 'active' : ''}" data-index="${idx}">
+                        <img src="${escapeHtml(url)}" alt="Photo ${idx + 1}" loading="lazy" />
+                    </div>
+                `).join('');
+                galleryThumbStrip.style.display = 'flex';
+
+                galleryThumbStrip.querySelectorAll('.gallery-thumb-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        const idx = parseInt(item.dataset.index, 10);
+                        if (!isNaN(idx) && validImageUrls[idx]) {
+                            setMainImage(validImageUrls[idx], idx);
+                        }
+                    });
+                });
+            } else if (galleryThumbStrip) {
+                galleryThumbStrip.style.display = 'none';
+            }
+        }
+
+        function renderPropertyDetails(property) {
+            const propId = String(property.property_id || '').trim();
+            const title = property.title || 'Untitled Property';
+            const city = property.city || '';
+            const locality = property.locality || '';
+            const ptype = property.property_type || 'Property';
+            const ltype = property.listing_type || 'Sale';
+            const status = property.status || 'Available';
+            const price = property.price;
+            const area = property.area_sqft;
+            const rooms = property.rooms;
+            const desc = property.description;
+
+            // Page title & Hero
+            if (pageTitle) pageTitle.textContent = `${title} | EstateOne`;
+            if (heroPropertyTitle) heroPropertyTitle.textContent = title;
+            if (heroPropertyDesc) {
+                heroPropertyDesc.textContent = `Explore verified specifications, high-resolution photo gallery, and advisor representation in ${locality ? locality + ', ' : ''}${city}.`;
+            }
+
+            // Breadcrumbs
+            if (breadcrumbCity) breadcrumbCity.textContent = city || 'Residences';
+            if (breadcrumbType) breadcrumbType.textContent = ptype;
+            if (breadcrumbId) breadcrumbId.textContent = `Property #${propId}`;
+
+            // Gallery
+            renderGallery(property);
+
+            // Tags
+            if (tagPropertyType) tagPropertyType.textContent = ptype;
+            if (tagListingType) tagListingType.textContent = `For ${ltype}`;
+            if (tagPropertyStatus) {
+                tagPropertyStatus.textContent = `● ${status}`;
+                if (status === 'Available') {
+                    tagPropertyStatus.className = 'tag-pill tag-status available';
+                } else {
+                    tagPropertyStatus.className = 'tag-pill tag-status';
+                }
+            }
+
+            // Title & Location
+            if (propertyMainTitle) propertyMainTitle.textContent = title;
+            const locText = locality ? `${locality}, ${city}` : (city || property.address || 'Address on Request');
+            if (propertyLocationText) propertyLocationText.textContent = locText;
+
+            // Price Banner
+            if (priceBannerAmount) priceBannerAmount.textContent = formatPrice(price, ltype);
+            if (priceBannerPeriod) {
+                priceBannerPeriod.textContent = ltype === 'Rent' ? '/ month' : 'asking price';
+            }
+            if (priceRefId) priceRefId.textContent = `#${propId}`;
+
+            // Specifications
+            if (specArea) specArea.textContent = `${formatNumber(area)} sq. ft.`;
+            if (specRooms) {
+                if (rooms !== null && rooms !== undefined && rooms !== '') {
+                    specRooms.textContent = `${rooms} ${Number(rooms) === 1 ? 'Bedroom / Room' : 'Bedrooms / Rooms'}`;
+                } else {
+                    specRooms.textContent = 'Not Applicable';
+                }
+            }
+            if (specCategory) specCategory.textContent = ptype;
+            if (specTransaction) specTransaction.textContent = `Available For ${ltype}`;
+
+            // Overview & Description
+            if (propertyDescriptionText) {
+                if (desc && desc.trim()) {
+                    propertyDescriptionText.textContent = desc.trim();
+                } else {
+                    propertyDescriptionText.textContent = `This well-appointed ${ptype} offers ${formatNumber(area)} sq. ft. of thoughtfully designed space in the desirable area of ${locText}. Listed directly for ${ltype.toLowerCase()}, it provides an exceptional opportunity backed by verified advisor representation.`;
+                }
+            }
+            if (bulletCity) bulletCity.textContent = `Prime location in ${city || 'India'}`;
+            if (bulletArea) bulletArea.textContent = `Generous ${formatNumber(area)} sq. ft. plan`;
+            if (bulletStatus) bulletStatus.textContent = `Verified listing status: ${status}`;
+
+            // Location card
+            if (locationTitle) locationTitle.textContent = locText;
+            if (locationAddress) {
+                locationAddress.textContent = property.address || 'Street address details are available upon contacting the advisor.';
+            }
+
+            // Agent Details (Approved Agent Contact)
+            const agent = property.agent || {};
+            const agentName = property.agent_name || agent.name;
+            const agentPhone = property.agent_phone || agent.phone;
+            const agentEmail = property.agent_email || agent.email;
+            const agencyName = property.agency_name || agent.agency_name;
+
+            if (agentName) {
+                if (agentAvatar) agentAvatar.textContent = (agentName.trim()[0] || 'A').toUpperCase();
+                if (agentNameEl) agentNameEl.textContent = agentName;
+                if (agentAgencyEl) agentAgencyEl.textContent = agencyName || 'Listing Advisor';
+                if (inquiryAgentName) inquiryAgentName.textContent = agentName;
+
+                if (agentPhone) {
+                    if (agentPhoneLink) {
+                        agentPhoneLink.textContent = agentPhone;
+                        agentPhoneLink.href = `tel:${agentPhone}`;
+                    }
+                    if (btnCallAgent) {
+                        btnCallAgent.href = `tel:${agentPhone}`;
+                        btnCallAgent.style.display = 'flex';
+                    }
+                    if (agentPhoneRow) agentPhoneRow.style.display = 'flex';
+                } else {
+                    if (btnCallAgent) btnCallAgent.style.display = 'none';
+                    if (agentPhoneRow) agentPhoneRow.style.display = 'none';
+                }
+
+                if (agentEmail && agentEmailRow && agentEmailLink) {
+                    agentEmailLink.textContent = agentEmail;
+                    agentEmailLink.href = `mailto:${agentEmail}`;
+                    agentEmailRow.style.display = 'flex';
+                } else if (agentEmailRow) {
+                    agentEmailRow.style.display = 'none';
+                }
+            } else {
+                // Fallback to Concierge if agent not approved
+                if (agentAvatar) agentAvatar.textContent = 'E';
+                if (agentNameEl) agentNameEl.textContent = 'EstateOne Advisory Desk';
+                if (agentAgencyEl) agentAgencyEl.textContent = 'Verified Marketplace Concierge';
+                if (inquiryAgentName) inquiryAgentName.textContent = 'the EstateOne Concierge';
+                if (agentPhoneRow) agentPhoneRow.style.display = 'none';
+                if (agentEmailRow) agentEmailRow.style.display = 'none';
+                if (btnCallAgent) {
+                    btnCallAgent.href = '#inquiry';
+                    btnCallAgent.innerHTML = '<span>✉</span> Send Inquiry Online';
+                }
+            }
+
+            // Inquiry Form customization
+            const inquiryMsgEl = document.getElementById("inquiry_message");
+            if (inquiryMsgEl) {
+                inquiryMsgEl.placeholder = `Hello, I am interested in property #${propId} (${title}) in ${city}. Please share more details and availability for a visit.`;
+            }
+            if (inquiryForm) {
+                inquiryForm.action = `/property/${encodeURIComponent(propId)}`;
+            }
+        }
+
+        function showLoading() {
+            if (detailsLoading) detailsLoading.style.display = 'block';
+            if (detailsNotFound) detailsNotFound.style.display = 'none';
+            if (detailsError) detailsError.style.display = 'none';
+            if (detailsContent) detailsContent.style.display = 'none';
+        }
+
+        function showNotFound() {
+            if (detailsLoading) detailsLoading.style.display = 'none';
+            if (detailsError) detailsError.style.display = 'none';
+            if (detailsContent) detailsContent.style.display = 'none';
+            if (detailsNotFound) detailsNotFound.style.display = 'block';
+            if (heroPropertyTitle) heroPropertyTitle.textContent = 'Property Not Found';
+            if (pageTitle) pageTitle.textContent = 'Property Not Found | EstateOne';
+        }
+
+        function showError(title, message) {
+            if (detailsLoading) detailsLoading.style.display = 'none';
+            if (detailsNotFound) detailsNotFound.style.display = 'none';
+            if (detailsContent) detailsContent.style.display = 'none';
+            if (detailsErrorTitle) detailsErrorTitle.textContent = title || 'Unable to Load Property';
+            if (detailsErrorMessage) detailsErrorMessage.textContent = message || 'We encountered an error while communicating with the property service.';
+            if (detailsError) detailsError.style.display = 'block';
+            if (heroPropertyTitle) heroPropertyTitle.textContent = 'Listing Unavailable';
+            if (pageTitle) pageTitle.textContent = 'Error Loading Property | EstateOne';
+        }
+
+        function showContent() {
+            if (detailsLoading) detailsLoading.style.display = 'none';
+            if (detailsNotFound) detailsNotFound.style.display = 'none';
+            if (detailsError) detailsError.style.display = 'none';
+            if (detailsContent) detailsContent.style.display = 'block';
+        }
+
+        async function loadPropertyDetails() {
+            const propertyId = getPropertyIdFromUrl();
+
+            if (!propertyId) {
+                console.warn('No property_id found in URL path or query string.');
+                showNotFound();
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const response = await getPropertyDetails(propertyId);
+                const property = response && response.property;
+
+                if (!property) {
+                    showNotFound();
+                    return;
+                }
+
+                renderPropertyDetails(property);
+                showContent();
+            } catch (err) {
+                console.error('Error fetching property details:', err);
+                if (err.status === 404 || err.message === 'Property not found.') {
+                    showNotFound();
+                } else {
+                    showError(
+                        'Unable to Load Property Details',
+                        err.message || 'We could not connect to the EstateOne property database. Please check your connection and try again.'
+                    );
+                }
+            }
+        }
+
+        if (retryDetailsBtn) {
+            retryDetailsBtn.addEventListener('click', loadPropertyDetails);
+        }
+
+        // Initialize on page load
+        loadPropertyDetails();
+    </script>
 </body>
 </html>
