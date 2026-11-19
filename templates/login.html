@@ -1,65 +1,291 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Real Estate</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In | EstateOne Luxury Marketplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Manrope:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}" />
 </head>
+<body class="auth-page">
 
-<body>
+  <div class="auth-split-wrapper">
+    <!-- LEFT PANEL: Luxury Brand Showcase -->
+    <aside class="auth-visual-panel">
+      <div class="visual-panel-overlay"></div>
 
-    <div class="container">
+      <div class="visual-panel-content">
+        <a href="{{ url_for('home') }}" class="brand visual-brand" aria-label="EstateOne Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M3 10.5L12 3L21 10.5V20C21 20.5523 20.5523 21 20 21H14.5V14.5H9.5V21H4C3.44772 21 3 20.5523 3 20V10.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="brand-text">Estate<span>One</span></span>
+        </a>
 
-        <h1>Login</h1>
+        <div class="visual-centerpiece">
+          <div class="visual-pill">
+            <span class="visual-pill-dot"></span>
+            Verified Luxury Living
+          </div>
+          <h2>Access India's Premier Curated Residences.</h2>
+          <p>
+            Sign in to manage your portfolio, track verified listings, adjust pricing, and connect directly with certified agents across major metropolitan hubs.
+          </p>
+
+          <div class="visual-stats-row">
+            <div class="visual-stat-item">
+              <strong>12+</strong>
+              <span>Tier-1 Cities</span>
+            </div>
+            <div class="visual-stat-divider"></div>
+            <div class="visual-stat-item">
+              <strong>100%</strong>
+              <span>Verified Titles</span>
+            </div>
+            <div class="visual-stat-divider"></div>
+            <div class="visual-stat-item">
+              <strong>₹450Cr+</strong>
+              <span>Portfolio Value</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="visual-quote-card">
+          <p>"EstateOne transformed the speed and transparency with which our agency handles prime transactions."</p>
+          <div class="quote-author">
+            <span class="author-avatar">VK</span>
+            <div>
+              <strong>Vikram Malhotra</strong>
+              <small>Managing Principal, Apex Realty Group</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT PANEL: Login Form -->
+    <main class="auth-form-panel">
+      <div class="auth-form-inner">
+        <!-- Top Nav / Back Link -->
+        <div class="auth-header-nav">
+          <a href="{{ url_for('home') }}" class="back-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Back to Marketplace</span>
+          </a>
+          <span class="auth-help-text">Need help? <a href="mailto:support@estateone.in">Contact Desk</a></span>
+        </div>
+
+        <!-- Form Heading -->
+        <div class="auth-heading">
+          <h1>Welcome back</h1>
+          <p>Enter your account credentials to access your real estate dashboard.</p>
+        </div>
 
         <!-- Flash Messages -->
         {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="flash-message {{ category }}">
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            {% endif %}
+          {% if messages %}
+            <div class="flash-container auth-flash" aria-live="polite">
+              {% for category, message in messages %}
+                <div class="flash-alert flash-{{ category }}" role="alert">
+                  <div class="flash-content">
+                    <span class="flash-badge">{{ category|capitalize }}</span>
+                    <p>{{ message }}</p>
+                  </div>
+                  <button
+                    type="button"
+                    class="flash-close"
+                    aria-label="Dismiss notification"
+                    onclick="this.parentElement.remove()"
+                  >
+                    &times;
+                  </button>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
         {% endwith %}
 
-        <!-- Login Form -->
-        <form method="POST" action="{{ url_for('login') }}">
+        <!-- Inline Forgot Password Notice Box (Hidden by default, toggled via JS) -->
+        <div id="forgotNoticeBox" class="inline-notice-box" style="display: none;" role="region" aria-live="polite">
+          <div class="notice-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+              <path d="M12 8V12M12 16H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="notice-content">
+            <strong>Password Reset Assistance</strong>
+            <p>For your security, administrative approval is required to reset agency or buyer accounts. Please email <strong>support@estateone.in</strong> with your registered email, or speak to your system administrator.</p>
+          </div>
+          <button type="button" class="notice-close" aria-label="Close notice" onclick="document.getElementById('forgotNoticeBox').style.display='none'">&times;</button>
+        </div>
 
-            <label for="email">Email</label>
-            <input
+        <!-- Login Form -->
+        <form method="POST" action="{{ url_for('login') }}" class="auth-form" id="loginForm">
+          <!-- Email Field -->
+          <div class="form-group">
+            <label for="email">Email Address <span class="required-star">*</span></label>
+            <div class="input-with-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 8L10.89 13.26C11.56 13.71 12.44 13.71 13.11 13.26L21 8M5 19H19C20.1046 19 21 18.1046 21 17V7C21 5.89543 20.1046 5 19 5H5C3.89543 5 3 5.89543 3 7V17C3 18.1046 3.89543 19 5 19Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <input
                 type="email"
                 id="email"
                 name="email"
-                placeholder="Enter your email"
+                placeholder="name@company.com"
+                autocomplete="email"
                 required
-            >
+              />
+            </div>
+          </div>
 
-            <label for="password">Password</label>
-            <input
+          <!-- Password Field -->
+          <div class="form-group">
+            <div class="label-row">
+              <label for="password">Password <span class="required-star">*</span></label>
+              <button
+                type="button"
+                class="forgot-link-btn"
+                id="forgotPasswordBtn"
+                aria-controls="forgotNoticeBox"
+              >
+                Forgot password?
+              </button>
+            </div>
+            <div class="input-with-icon input-password-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M7 11V7C7 4.23858 9.23858 2 12 2C14.7614 2 17 4.23858 17 7V11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <input
                 type="password"
                 id="password"
                 name="password"
-                placeholder="Enter your password"
+                placeholder="Enter your account password"
+                autocomplete="current-password"
                 required
-            >
+              />
+              <button
+                type="button"
+                class="password-toggle-btn"
+                id="passwordToggleBtn"
+                aria-label="Show or hide password"
+                title="Show password"
+              >
+                <!-- Eye Icon -->
+                <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <!-- Eye Slash Icon (hidden initially) -->
+                <svg id="eyeSlashIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
 
-            <button type="submit">Login</button>
+          <!-- Remember Me Checkbox (No 'name' attribute ensures zero unwanted fields sent to backend) -->
+          <div class="auth-meta-row">
+            <label class="custom-checkbox-label" for="rememberMeCheckbox">
+              <input type="checkbox" id="rememberMeCheckbox" class="custom-checkbox" />
+              <span class="checkbox-text">Remember my email on this browser</span>
+            </label>
+          </div>
 
+          <!-- Submit Button -->
+          <button type="submit" class="btn btn-navy btn-lg btn-auth-submit" id="submitBtn">
+            Sign In to EstateOne &rarr;
+          </button>
         </form>
 
-        <p>
-            Don't have an account?
-            <a href="{{ url_for('register') }}">Register</a>
-        </p>
+        <!-- Footer / Register Link -->
+        <div class="auth-switch-box">
+          <p>
+            Don't have an EstateOne account yet?
+            <a href="{{ url_for('register') }}" class="switch-link">Create an Account</a>
+          </p>
+        </div>
 
-        <a href="{{ url_for('home') }}">Back to Home</a>
+        <div class="auth-legal-footer">
+          <p>&copy; 2026 EstateOne Real Estate System. Secure 256-bit SSL encrypted connection.</p>
+        </div>
+      </div>
+    </main>
+  </div>
 
-    </div>
+  <script>
+    (function () {
+      // 1. Show/Hide Password Toggle
+      const passwordInput = document.getElementById("password");
+      const toggleBtn = document.getElementById("passwordToggleBtn");
+      const eyeIcon = document.getElementById("eyeIcon");
+      const eyeSlashIcon = document.getElementById("eyeSlashIcon");
 
+      if (toggleBtn && passwordInput && eyeIcon && eyeSlashIcon) {
+        toggleBtn.addEventListener("click", function () {
+          const isPassword = passwordInput.type === "password";
+          passwordInput.type = isPassword ? "text" : "password";
+          eyeIcon.style.display = isPassword ? "none" : "block";
+          eyeSlashIcon.style.display = isPassword ? "block" : "none";
+          toggleBtn.setAttribute("title", isPassword ? "Hide password" : "Show password");
+        });
+      }
+
+      // 2. Forgot Password Inline Notice Toggle
+      const forgotBtn = document.getElementById("forgotPasswordBtn");
+      const noticeBox = document.getElementById("forgotNoticeBox");
+      if (forgotBtn && noticeBox) {
+        forgotBtn.addEventListener("click", function () {
+          const isHidden = noticeBox.style.display === "none" || !noticeBox.style.display;
+          noticeBox.style.display = isHidden ? "flex" : "none";
+          if (isHidden) {
+            noticeBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        });
+      }
+
+      // 3. Remember Me Email (strictly email only, NEVER passwords)
+      const emailInput = document.getElementById("email");
+      const rememberCheckbox = document.getElementById("rememberMeCheckbox");
+      const loginForm = document.getElementById("loginForm");
+
+      const STORAGE_KEY = "estateone_remembered_email";
+
+      try {
+        const savedEmail = localStorage.getItem(STORAGE_KEY);
+        if (savedEmail && emailInput && rememberCheckbox) {
+          emailInput.value = savedEmail;
+          rememberCheckbox.checked = true;
+        }
+      } catch (e) {
+        // LocalStorage disabled or sandbox
+      }
+
+      if (loginForm && emailInput && rememberCheckbox) {
+        loginForm.addEventListener("submit", function () {
+          try {
+            if (rememberCheckbox.checked) {
+              localStorage.setItem(STORAGE_KEY, emailInput.value.trim());
+            } else {
+              localStorage.removeItem(STORAGE_KEY);
+            }
+          } catch (e) {}
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

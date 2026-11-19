@@ -1,0 +1,303 @@
+/* ==========================================================================
+   ESTATEONE — UPDATE PROPERTY PAGE STYLESHEET (static/update_property.css)
+   Loaded after static/style.css
+   ========================================================================== */
+
+.manage-banner {
+  background: linear-gradient(145deg, var(--navy-deep) 0%, var(--navy-primary) 100%);
+  color: var(--white);
+  padding: 46px 0 52px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.manage-banner-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.68);
+  margin-bottom: 14px;
+}
+
+.breadcrumb a:hover {
+  color: var(--mint-green);
+}
+
+.manage-banner h1 {
+  color: var(--white);
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.manage-banner p {
+  color: rgba(255, 255, 255, 0.78);
+  max-width: 640px;
+  font-size: 0.98rem;
+}
+
+.status-pill-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(183, 228, 199, 0.28);
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--mint-green);
+  box-shadow: 0 0 0 4px rgba(183, 228, 199, 0.2);
+}
+
+.status-pill-label {
+  display: block;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.status-pill-box strong {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  color: var(--mint-green);
+}
+
+/* --------------------------------------------------------------------------
+   WORKSPACE GRID & FORM CARD
+   -------------------------------------------------------------------------- */
+.manage-workspace {
+  padding: 56px 0 80px;
+}
+
+.manage-grid {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 30px;
+  align-items: start;
+}
+
+.manage-card {
+  background-color: var(--white);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 36px;
+  box-shadow: var(--shadow-sm);
+}
+
+.manage-form {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.form-section {
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.form-section:last-of-type {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.form-section-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background-color: var(--navy-primary);
+  color: var(--mint-green);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.form-section-head h2 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--navy-primary);
+  margin-bottom: 4px;
+}
+
+.form-section-head p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.form-row-split {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--navy-primary);
+  margin-bottom: 8px;
+}
+
+.required-star {
+  color: #C0392B;
+}
+
+.field-hint {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.field-hint strong {
+  color: var(--navy-primary);
+}
+
+.readonly-status-card {
+  padding: 13px 16px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-canvas);
+  border: 1.5px solid var(--border-color);
+}
+
+.readonly-status-card p {
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.readonly-status-card strong {
+  color: var(--text-main);
+}
+
+.form-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-color);
+}
+
+/* --------------------------------------------------------------------------
+   SIDEBAR GUIDELINES CARD
+   -------------------------------------------------------------------------- */
+.guide-card {
+  background-color: var(--white);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 30px;
+  box-shadow: var(--shadow-sm);
+}
+
+.guide-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background-color: rgba(183, 228, 199, 0.35);
+  color: var(--forest-green);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.guide-card h3 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--navy-primary);
+  margin-bottom: 8px;
+}
+
+.guide-intro {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.guide-list li strong {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--navy-primary);
+  margin-bottom: 2px;
+}
+
+.guide-list li span {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.guide-footer {
+  padding-top: 18px;
+}
+
+.guide-link {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--forest-green);
+}
+
+.guide-link:hover {
+  color: var(--navy-primary);
+}
+
+/* --------------------------------------------------------------------------
+   RESPONSIVE BREAKPOINTS
+   -------------------------------------------------------------------------- */
+@media (max-width: 980px) {
+  .manage-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .manage-card {
+    padding: 24px 20px;
+  }
+
+  .form-row-split {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions-bar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}

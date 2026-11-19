@@ -1,200 +1,1173 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ property.title }} | EstateOne</title>
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css', v=5) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* Scoped Enhancements for Property Details Page */
+        .details-hero {
+            min-height: 290px;
+        }
+
+        .details-hero-content {
+            padding: 42px 0 36px;
+        }
+
+        .details-hero-content h1 {
+            font-size: clamp(28px, 3.8vw, 44px);
+            line-height: 1.2;
+            letter-spacing: -1.2px;
+            margin: 14px 0 10px;
+        }
+
+        .details-container-wrap {
+            max-width: 1200px;
+            width: 90%;
+            margin: 0 auto;
+            padding: 24px 0 60px;
+        }
+
+        .details-nav-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .details-breadcrumb {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #7b8981;
+            font-size: 12px;
+        }
+
+        .details-breadcrumb a {
+            color: #315e49;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .details-breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .verified-badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: #edf6ef;
+            border: 1px solid #cde5d3;
+            border-radius: 20px;
+            color: #27633c;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .verified-badge-pill span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #479a61;
+        }
+
+        /* Photo Gallery Styling */
+        .property-gallery-modern {
+            display: grid;
+            grid-template-columns: 1.9fr 1.1fr;
+            gap: 14px;
+            height: 380px;
+            margin-bottom: 30px;
+        }
+
+        .gallery-tile-modern {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(49, 94, 73, 0.12);
+            text-align: center;
+            color: #234d38;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .gallery-tile-modern:hover {
+            box-shadow: 0 10px 28px rgba(20, 43, 59, 0.08);
+        }
+
+        .gallery-main-tile {
+            background: radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.8), transparent 50%),
+                        linear-gradient(135deg, #dbebe1 0%, #b3d4bf 100%);
+        }
+
+        .gallery-stack-tile {
+            display: grid;
+            grid-template-rows: 1fr 1fr;
+            gap: 14px;
+            height: 100%;
+        }
+
+        .gallery-sub-tile-1 {
+            background: radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.75), transparent 45%),
+                        linear-gradient(135deg, #e7efe9 0%, #c4ddcc 100%);
+        }
+
+        .gallery-sub-tile-2 {
+            background: radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.7), transparent 40%),
+                        linear-gradient(135deg, #d8e8de 0%, #b9d8c4 100%);
+        }
+
+        .gallery-icon-box {
+            display: grid;
+            place-items: center;
+            width: 76px;
+            height: 76px;
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 22px;
+            font-size: 42px;
+            color: #2d5841;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 14px rgba(20, 43, 59, 0.05);
+        }
+
+        .gallery-icon-box-sm {
+            display: grid;
+            place-items: center;
+            width: 46px;
+            height: 46px;
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 14px;
+            font-size: 24px;
+            color: #2d5841;
+            margin-bottom: 8px;
+        }
+
+        .gallery-photo-tag {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            padding: 6px 11px;
+            background: rgba(20, 43, 59, 0.78);
+            backdrop-filter: blur(4px);
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            border-radius: 8px;
+        }
+
+        /* 2-Column Grid Layout */
+        .details-grid-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 330px;
+            gap: 32px;
+            align-items: start;
+        }
+
+        /* Left Primary Content */
+        .details-main-column {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .details-white-card {
+            background: #ffffff;
+            border: 1px solid #e3ebe5;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 4px 20px rgba(20, 43, 59, 0.03);
+        }
+
+        .details-tags-wrap {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .tag-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .tag-type {
+            background: #edf6ef;
+            color: #2a583e;
+            border: 1px solid #d4e8da;
+        }
+
+        .tag-listing {
+            background: #eaf2f8;
+            color: #25537a;
+            border: 1px solid #d2e4f2;
+        }
+
+        .tag-status {
+            background: #fdf6ec;
+            color: #925f16;
+            border: 1px solid #f6e6cd;
+        }
+
+        .tag-status.available {
+            background: #edf7f0;
+            color: #2b683e;
+            border: 1px solid #cbe7d3;
+        }
+
+        .details-title-heading {
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(26px, 3.2vw, 34px);
+            font-weight: 800;
+            color: #142b3b;
+            letter-spacing: -0.9px;
+            line-height: 1.25;
+            margin: 0 0 10px;
+        }
+
+        .details-location-sub {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #63756c;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .details-location-sub span {
+            color: #315e49;
+            font-size: 18px;
+        }
+
+        /* Price Banner Card */
+        .price-highlight-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 18px;
+            background: linear-gradient(135deg, #142b3b 0%, #1f4259 100%);
+            border-radius: 14px;
+            padding: 22px 26px;
+            color: #ffffff;
+            margin-top: 6px;
+        }
+
+        .price-banner-amount {
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(28px, 3.4vw, 38px);
+            font-weight: 800;
+            letter-spacing: -1.2px;
+            color: #b7e4c7;
+            line-height: 1;
+            margin-top: 5px;
+        }
+
+        .price-banner-period {
+            font-size: 13px;
+            color: #c9d8df;
+            font-weight: 500;
+            margin-left: 6px;
+        }
+
+        .price-ref-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .price-ref-badge span {
+            font-size: 10px;
+            letter-spacing: 1.2px;
+            color: #a4becc;
+            font-weight: 700;
+        }
+
+        .price-ref-badge strong {
+            background: rgba(255, 255, 255, 0.12);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+        }
+
+        /* Feature Cards Grid */
+        .features-grid-custom {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 14px;
+        }
+
+        .feature-card-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px;
+            border: 1px solid #e7eee9;
+            border-radius: 12px;
+            background: #fbfdfc;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .feature-card-item:hover {
+            border-color: #b8dac4;
+            background: #ffffff;
+        }
+
+        .feature-icon-square {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            background: #edf6ef;
+            color: #315e49;
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .feature-card-item div {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .feature-card-label {
+            color: #84938a;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+        }
+
+        .feature-card-value {
+            color: #19394a;
+            font-size: 13px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        /* Property Overview / Narrative */
+        .overview-bullets {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .overview-bullet {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 11px 14px;
+            background: #f6faf7;
+            border: 1px solid #e6f0e9;
+            border-radius: 10px;
+            color: #315441;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .overview-bullet span {
+            color: #479a61;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        /* Location Card */
+        .location-box-custom {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-top: 14px;
+            padding: 18px;
+            border: 1px solid #e4ede7;
+            border-radius: 12px;
+            background: #fbfdfc;
+        }
+
+        .location-icon-bubble {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            background: #edf5ef;
+            color: #315e49;
+            font-size: 22px;
+        }
+
+        /* Sticky Agent Contact Card */
+        .sticky-agent-card {
+            position: sticky;
+            top: 24px;
+            background: #ffffff;
+            border: 1px solid #e1ebe4;
+            border-radius: 16px;
+            padding: 26px 24px;
+            box-shadow: 0 12px 36px rgba(20, 43, 59, 0.06);
+        }
+
+        .agent-card-header {
+            margin-bottom: 18px;
+        }
+
+        .agent-card-kicker {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            color: #6d8477;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .agent-card-header h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            color: #142b3b;
+            margin: 0 0 6px;
+            letter-spacing: -0.5px;
+        }
+
+        .agent-card-header p {
+            color: #7b8981;
+            font-size: 12px;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .agent-badge-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            background: #edf6ef;
+            border: 1px solid #d5e9db;
+            border-radius: 6px;
+            color: #2b683e;
+            font-size: 10px;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+
+        .agent-profile-box {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 0;
+            border-top: 1px solid #eef3ef;
+            border-bottom: 1px solid #eef3ef;
+            margin: 18px 0;
+        }
+
+        .agent-avatar-circle {
+            width: 52px;
+            height: 52px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #142b3b 0%, #315e49 100%);
+            color: #b7e4c7;
+            font-family: 'Manrope', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(49, 94, 73, 0.2);
+        }
+
+        .agent-profile-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .agent-profile-text strong {
+            font-size: 15px;
+            color: #142b3b;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .agent-profile-text small {
+            color: #7b8981;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .agent-contact-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .agent-contact-row-item {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .agent-contact-row-item .icon {
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: #edf5ef;
+            color: #315e49;
+            font-size: 16px;
+        }
+
+        .agent-contact-row-item div {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            min-width: 0;
+        }
+
+        .agent-contact-row-item div span {
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: #89968e;
+        }
+
+        .agent-contact-row-item a {
+            color: #2b563e;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            overflow-wrap: anywhere;
+        }
+
+        .agent-contact-row-item a:hover {
+            text-decoration: underline;
+        }
+
+        .btn-call-agent {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px 16px;
+            background: #315e49;
+            color: #ffffff;
+            border-radius: 9px;
+            font-weight: 800;
+            font-size: 13px;
+            text-decoration: none;
+            transition: background 0.2s, transform 0.2s;
+            text-align: center;
+        }
+
+        .btn-call-agent:hover {
+            background: #244937;
+            transform: translateY(-1px);
+        }
+
+        .agent-reassurance-note {
+            margin: 14px 0 0;
+            text-align: center;
+            font-size: 11px;
+            color: #87948c;
+            line-height: 1.5;
+        }
+
+        /* Inquiry Form Card */
+        .inquiry-card-custom {
+            background: #ffffff;
+            border: 1px solid #e1ece5;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(20, 43, 59, 0.03);
+        }
+
+        .inquiry-card-heading {
+            border-bottom: 1px solid #edf2ee;
+            padding-bottom: 16px;
+            margin-bottom: 22px;
+        }
+
+        .inquiry-card-heading h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            color: #142b3b;
+            margin: 4px 0 6px;
+        }
+
+        .inquiry-card-heading p {
+            color: #72847a;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .inquiry-form-fields {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .inquiry-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .inquiry-input-group label {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: #495e52;
+        }
+
+        .inquiry-input-group input,
+        .inquiry-input-group textarea {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid #dce6df;
+            border-radius: 9px;
+            background: #fbfdfc;
+            color: #142b3b;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .inquiry-input-group input:focus,
+        .inquiry-input-group textarea:focus {
+            border-color: #315e49;
+            box-shadow: 0 0 0 3px rgba(49, 94, 73, 0.12);
+            background: #ffffff;
+        }
+
+        .inquiry-input-group textarea {
+            resize: vertical;
+            min-height: 100px;
+            line-height: 1.6;
+        }
+
+        .btn-send-inquiry {
+            width: 100%;
+            padding: 14px 20px;
+            background: #142b3b;
+            color: #ffffff;
+            border: none;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+            margin-top: 6px;
+        }
+
+        .btn-send-inquiry:hover {
+            background: #315e49;
+            transform: translateY(-1px);
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 900px) {
+            .details-grid-layout {
+                grid-template-columns: minmax(0, 1fr) 290px;
+                gap: 22px;
+            }
+
+            .property-gallery-modern {
+                height: 320px;
+            }
+
+            .features-grid-custom,
+            .overview-bullets {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .details-container-wrap {
+                width: 92%;
+                padding-top: 18px;
+                padding-bottom: 40px;
+            }
+
+            .property-gallery-modern {
+                grid-template-columns: 1fr;
+                grid-template-rows: 230px 120px;
+                height: auto;
+                gap: 10px;
+            }
+
+            .gallery-stack-tile {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: 1fr;
+                gap: 10px;
+            }
+
+            .details-grid-layout {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .sticky-agent-card {
+                position: static;
+                padding: 22px;
+            }
+
+            .price-highlight-banner {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 14px;
+            }
+
+            .price-ref-badge {
+                align-items: flex-start;
+            }
+        }
+    </style>
 </head>
-<body>
+<body class="property-details-body">
+
+    <!-- HERO HEADER & NAVBAR -->
     <header class="hero details-hero">
         <nav class="navbar">
-            <a class="brand" href="/">
+            <a class="brand" href="{{ url_for('home') }}">
                 <span class="brand-icon">E</span>
                 <span>estate<span class="brand-light">one</span></span>
             </a>
-            <a href="/" class="nav-link">← Back to listings</a>
+
+            <div class="nav-actions">
+                <a href="{{ url_for('home') }}" class="nav-link">
+                    ← Back to listings
+                </a>
+
+                {% if session.get('user_id') %}
+                    <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+                    <a href="{{ url_for('register') }}" class="nav-link nav-register">Register</a>
+                {% endif %}
+            </div>
         </nav>
 
         <div class="hero-content details-hero-content">
-            <span class="eyebrow">DISCOVER YOUR NEXT ADDRESS</span>
-            <h1>Find your place.<br><span>Make it home.</span></h1>
+            <span class="eyebrow">
+                <span class="eyebrow-dot"></span>
+                DISCOVER YOUR NEXT ADDRESS
+            </span>
+            <h1>{{ property.title }}</h1>
             <p class="hero-description">
-                Explore the details and connect with the listing agent.
+                Explore property specifications, verified agent details, and send inquiries directly.
             </p>
         </div>
     </header>
 
-    <main class="container details-page">
-        <a href="/" class="back-link">← All properties</a>
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="details-container-wrap">
 
-        <section class="details-card">
-            <div class="details-visual">
-                <div class="details-visual-icon">⌂</div>
-                <span>PROPERTY PHOTO COMING SOON</span>
+        <!-- BREADCRUMB & VERIFIED TAG BAR -->
+        <div class="details-nav-bar">
+            <div class="details-breadcrumb">
+                <a href="{{ url_for('home') }}">Home</a>
+                <span>/</span>
+                <span>{{ property.city }}</span>
+                <span>/</span>
+                <span>{{ property.property_type }}</span>
+                <span>/</span>
+                <span>Property #{{ property.property_id }}</span>
             </div>
 
-            <div class="details-content">
-                <div class="property-tags">
-                    <span class="type-tag">{{ property.property_type }}</span>
-                    <span class="listing-tag">For {{ property.listing_type }}</span>
-                </div>
+            <div class="verified-badge-pill">
+                <span></span>
+                Verified EstateOne Listing
+            </div>
+        </div>
 
-                <h2>{{ property.title }}</h2>
-
-                <p class="location">
-                    ⌖
-                    {% if property.locality and property.locality|lower != property.city|lower %}
-                        {{ property.locality }}, {{ property.city }}
-                    {% else %}
-                        {{ property.city }}
-                    {% endif %}
-                </p>
-
-                <div class="details-price">
-                    ₹{{ "{:,.0f}".format(property.price) }}
-                    <span>
-                        {% if property.listing_type == 'Rent' %}
-                            / month
-                        {% else %}
-                            asking price
-                        {% endif %}
-                    </span>
-                </div>
-
-                <span class="status-pill">
-                    <span></span>{{ property.status }}
+        <!-- PHOTO GALLERY PRESENTATION -->
+        <section class="property-gallery-modern" aria-label="Property photo gallery">
+            <div class="gallery-tile-modern gallery-main-tile">
+                <span class="gallery-photo-tag">📷 MAIN PHOTO PREVIEW</span>
+                <div class="gallery-icon-box">⌂</div>
+                <strong style="font-size: 15px; color: #1e4431; margin-bottom: 4px;">
+                    {{ property.property_type }} Architecture
+                </strong>
+                <span style="font-size: 12px; color: #4e735d;">
+                    {{ property.locality }}, {{ property.city }}
                 </span>
+            </div>
 
-                <div class="details-features">
-                    <div>
-                        <span>PROPERTY AREA</span>
-                        <strong>{{ property.area_sqft }} sq. ft.</strong>
+            <div class="gallery-stack-tile">
+                <div class="gallery-tile-modern gallery-sub-tile-1">
+                    <span class="gallery-photo-tag" style="font-size: 9px; padding: 4px 8px;">INTERIOR VIEW</span>
+                    <div class="gallery-icon-box-sm">▧</div>
+                    <strong style="font-size: 13px; color: #1e4431;">
+                        {{ property.rooms }} Room Layout
+                    </strong>
+                    <span style="font-size: 11px; color: #4e735d;">Living & Bedroom Spaces</span>
+                </div>
+
+                <div class="gallery-tile-modern gallery-sub-tile-2">
+                    <span class="gallery-photo-tag" style="font-size: 9px; padding: 4px 8px;">FLOORPLAN SPECS</span>
+                    <div class="gallery-icon-box-sm">↔</div>
+                    <strong style="font-size: 13px; color: #1e4431;">
+                        {{ property.area_sqft }} sq. ft.
+                    </strong>
+                    <span style="font-size: 11px; color: #4e735d;">Super Built-up Area</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2-COLUMN MAIN GRID -->
+        <section class="details-grid-layout">
+
+            <!-- LEFT PRIMARY COLUMN -->
+            <div class="details-main-column">
+
+                <!-- 1. TITLE & PRICE CARD -->
+                <div class="details-white-card">
+
+                    <!-- Listing Meta Tags -->
+                    <div class="details-tags-wrap">
+                        <span class="tag-pill tag-type">{{ property.property_type }}</span>
+                        <span class="tag-pill tag-listing">For {{ property.listing_type }}</span>
+                        <span class="tag-pill tag-status available">
+                            ● {{ property.status }}
+                        </span>
                     </div>
-                    <div>
-                        <span>ROOMS</span>
-                        <strong>{{ property.rooms }}</strong>
+
+                    <!-- Title -->
+                    <h1 class="details-title-heading">{{ property.title }}</h1>
+
+                    <!-- Location with Pin -->
+                    <p class="details-location-sub">
+                        <span>⌖</span>
+                        {% if property.locality and property.locality|lower != property.city|lower %}
+                            {{ property.locality }}, {{ property.city }}
+                        {% else %}
+                            {{ property.city }}
+                        {% endif %}
+                    </p>
+
+                    <!-- Price Highlight Banner -->
+                    <div class="price-highlight-banner">
+                        <div>
+                            <span style="font-size: 11px; letter-spacing: 1.2px; font-weight: 700; color: #9bc7b8;">
+                                LISTED PRICE
+                            </span>
+                            <div class="price-banner-amount">
+                                ₹{{ "{:,.0f}".format(property.price) }}
+                                <span class="price-banner-period">
+                                    {% if property.listing_type == "Rent" %}
+                                        / month
+                                    {% else %}
+                                        asking price
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="price-ref-badge">
+                            <span>PROPERTY REFERENCE</span>
+                            <strong>#{{ property.property_id }}</strong>
+                        </div>
                     </div>
-                    <div>
-                        <span>LISTING TYPE</span>
-                        <strong>{{ property.listing_type }}</strong>
+
+                </div>
+
+                <!-- 2. ATTRACTIVE PROPERTY FEATURE CARDS -->
+                <div class="details-white-card">
+                    <div style="margin-bottom: 16px;">
+                        <span style="font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #728479;">
+                            AT A GLANCE
+                        </span>
+                        <h2 style="font-family: 'Manrope', sans-serif; font-size: 21px; font-weight: 800; color: #142b3b; margin: 4px 0 0;">
+                            Key Specifications
+                        </h2>
                     </div>
-                    <div>
-                        <span>PROPERTY ID</span>
-                        <strong>#{{ property.property_id }}</strong>
+
+                    <div class="features-grid-custom">
+                        <!-- Super Area -->
+                        <div class="feature-card-item">
+                            <div class="feature-icon-square">↔</div>
+                            <div>
+                                <span class="feature-card-label">SUPER AREA</span>
+                                <span class="feature-card-value">{{ property.area_sqft }} sq. ft.</span>
+                            </div>
+                        </div>
+
+                        <!-- Rooms -->
+                        <div class="feature-card-item">
+                            <div class="feature-icon-square">▦</div>
+                            <div>
+                                <span class="feature-card-label">ROOM CONFIGURATION</span>
+                                <span class="feature-card-value">{{ property.rooms }} Bedrooms / Rooms</span>
+                            </div>
+                        </div>
+
+                        <!-- Property Type -->
+                        <div class="feature-card-item">
+                            <div class="feature-icon-square">⌂</div>
+                            <div>
+                                <span class="feature-card-label">PROPERTY CATEGORY</span>
+                                <span class="feature-card-value">{{ property.property_type }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Listing Type -->
+                        <div class="feature-card-item">
+                            <div class="feature-icon-square">₹</div>
+                            <div>
+                                <span class="feature-card-label">TRANSACTION TYPE</span>
+                                <span class="feature-card-value">Available For {{ property.listing_type }}</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
+                <!-- 3. ABOUT THIS HOME & HIGHLIGHTS -->
+                <div class="details-white-card">
+                    <div style="margin-bottom: 12px;">
+                        <span style="font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #728479;">
+                            PROPERTY OVERVIEW
+                        </span>
+                        <h2 style="font-family: 'Manrope', sans-serif; font-size: 21px; font-weight: 800; color: #142b3b; margin: 4px 0 0;">
+                            About this Property
+                        </h2>
+                    </div>
 
-                <div class="address-panel">
-                    <h3>Property location</h3>
+                    <p style="color: #55685e; font-size: 13px; line-height: 1.8; margin: 0 0 16px;">
+                        This well-appointed <strong>{{ property.property_type }}</strong> offers 
+                        <strong>{{ property.area_sqft }} sq. ft.</strong> of thoughtfully designed space featuring 
+                        <strong>{{ property.rooms }} rooms</strong> in the desirable area of 
+                        <strong>{{ property.locality }}, {{ property.city }}</strong>. 
+                        Listed directly for <strong>{{ property.listing_type|lower }}</strong>, it provides an exceptional 
+                        opportunity for buyers or tenants seeking quality accommodation backed by verified agent representation.
+                    </p>
 
-                    {% if property.address %}
-                        <p>{{ property.address }}</p>
-                    {% else %}
-                        <p>{{ property.locality }}, {{ property.city }}</p>
-                    {% endif %}
+                    <div class="overview-bullets">
+                        <div class="overview-bullet">
+                            <span>✓</span> Prime location in {{ property.city }}
+                        </div>
+                        <div class="overview-bullet">
+                            <span>✓</span> Generous {{ property.area_sqft }} sq. ft. plan
+                        </div>
+                        <div class="overview-bullet">
+                            <span>✓</span> Verified listing status: {{ property.status }}
+                        </div>
+                        <div class="overview-bullet">
+                            <span>✓</span> Direct inquiry & tour scheduling
+                        </div>
+                    </div>
                 </div>
 
-
-                <div class="details-agent">
-                    <div class="agent-avatar">
-                        {{ property.agent_name[0]|upper }}
+                <!-- 4. LOCATION & ADDRESS SECTION -->
+                <div class="details-white-card">
+                    <div style="margin-bottom: 12px;">
+                        <span style="font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #728479;">
+                            WHERE YOU'LL FIND IT
+                        </span>
+                        <h2 style="font-family: 'Manrope', sans-serif; font-size: 21px; font-weight: 800; color: #142b3b; margin: 4px 0 0;">
+                            Location Details
+                        </h2>
                     </div>
-                    <div class="details-agent-text">
-                        <span>YOUR LISTING CONTACT</span>
+
+                    <div class="location-box-custom">
+                        <div class="location-icon-bubble">⌖</div>
+                        <div>
+                            <strong style="color: #142b3b; font-size: 15px; display: block; margin-bottom: 4px;">
+                                {{ property.locality }}, {{ property.city }}
+                            </strong>
+                            {% if property.address %}
+                                <p style="color: #6a7b72; font-size: 13px; line-height: 1.6; margin: 0;">
+                                    {{ property.address }}
+                                </p>
+                            {% else %}
+                                <p style="color: #83938b; font-size: 13px; margin: 0;">
+                                    Street address details are available upon contacting the agent.
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. INQUIRY FORM SECTION -->
+                <div class="inquiry-card-custom" id="inquiry">
+                    <!-- FLASH MESSAGES -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="flash-message {{ category }}">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <div class="inquiry-card-heading">
+                        <span style="font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: #587364;">
+                            CONNECT WITH LISTING AGENT
+                        </span>
+                        <h2>Interested in this property?</h2>
+                        <p>
+                            Send a direct message to <strong>{{ property.agent_name }}</strong> to schedule a viewing or request more details.
+                        </p>
+                    </div>
+
+                    <form action="{{ url_for('property_details', property_id=property.property_id) }}" method="POST">
+                        <div class="inquiry-form-fields">
+                            <div class="inquiry-input-group">
+                                <label for="user_name">YOUR FULL NAME *</label>
+                                <input
+                                    type="text"
+                                    id="user_name"
+                                    name="user_name"
+                                    placeholder="e.g. Rahul Sharma"
+                                    maxlength="100"
+                                    required
+                                >
+                            </div>
+
+                            <div class="inquiry-input-group">
+                                <label for="phone">CONTACT PHONE NUMBER *</label>
+                                <input
+                                    type="tel"
+                                    id="phone"
+                                    name="phone"
+                                    placeholder="e.g. +91 98765 43210"
+                                    maxlength="20"
+                                    required
+                                >
+                            </div>
+
+                            <div class="inquiry-input-group">
+                                <label for="message">MESSAGE / INQUIRY DETAILS *</label>
+                                <textarea
+                                    id="message"
+                                    name="message"
+                                    placeholder="Hello, I am interested in property #{{ property.property_id }} ({{ property.title }}) in {{ property.city }}. Please share more details and availability for a visit."
+                                    rows="4"
+                                    maxlength="255"
+                                    required
+                                ></textarea>
+                            </div>
+
+                            <button type="submit" class="btn-send-inquiry">
+                                Submit Property Inquiry →
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: STICKY AGENT CONTACT CARD -->
+            <aside class="sticky-agent-card">
+                <div class="agent-card-header">
+                    <span class="agent-card-kicker">VERIFIED AGENT</span>
+                    <h2>Contact Agent</h2>
+                    <p>Connect directly with the verified partner managing this listing.</p>
+                    <div class="agent-badge-row">
+                        <span>✓</span> EstateOne Verified Partner
+                    </div>
+                </div>
+
+                <div class="agent-profile-box">
+                    <div class="agent-avatar-circle">
+                        {{ property.agent_name[0] | upper }}
+                    </div>
+
+                    <div class="agent-profile-text">
                         <strong>{{ property.agent_name }}</strong>
-                        <a href="tel:{{ property.agent_phone }}">
-                            {{ property.agent_phone }}
-                        </a>
-                        {% if property.agent_email %}
+                        <small>Listing Agent</small>
+                    </div>
+                </div>
+
+                <div class="agent-contact-rows">
+                    <!-- Telephone Contact -->
+                    <div class="agent-contact-row-item">
+                        <div class="icon">☎</div>
+                        <div>
+                            <span>DIRECT PHONE</span>
+                            <a href="tel:{{ property.agent_phone }}">
+                                {{ property.agent_phone }}
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Email Contact (if provided) -->
+                    {% if property.agent_email %}
+                    <div class="agent-contact-row-item">
+                        <div class="icon">✉</div>
+                        <div>
+                            <span>EMAIL ADDRESS</span>
                             <a href="mailto:{{ property.agent_email }}">
                                 {{ property.agent_email }}
                             </a>
-                        {% endif %}
+                        </div>
                     </div>
+                    {% endif %}
                 </div>
 
-                <a class="contact-button details-contact"
-                   href="tel:{{ property.agent_phone }}">
-                    Contact listing agent <span>↗</span>
+                <!-- Direct Call Button -->
+                <a class="btn-call-agent" href="tel:{{ property.agent_phone }}">
+                    <span>☎</span> Call Agent Directly
                 </a>
-                <!-- PROPERTY INQUIRY FORM -->
-<div class="inquiry-section">
-    <!-- FLASH MESSAGE -->
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            {% for category, message in messages %}
-                <div class="flash-message {{ category }}">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        {% endif %}
-    {% endwith %}
 
-    <h3>Interested in this property?</h3>
+                <!-- Inquiry Shortcut Button -->
+                <a class="btn-call-agent" href="#inquiry" style="background: transparent; color: #315e49; border: 1px solid #c8ded0; margin-top: 10px;">
+                    <span>✉</span> Send Inquiry Online
+                </a>
 
-    <p>
-        Send an inquiry to the listing agent.
-    </p>
+                <p class="agent-reassurance-note">
+                    Have questions about pricing or terms? Contact the agent directly for quick assistance.
+                </p>
+            </aside>
 
-    <form
-        action="{{ url_for('property_details', property_id=property.property_id) }}"
-        method="POST">
-
-        <div class="inquiry-field">
-            <label for="user_name">Full Name</label>
-
-            <input
-                type="text"
-                id="user_name"
-                name="user_name"
-                placeholder="Enter your full name"
-                required
-            >
-        </div>
-
-        <div class="inquiry-field">
-            <label for="phone">Phone Number</label>
-
-            <input
-                type="tel"
-                id="phone"
-                name="phone"
-                placeholder="Enter your phone number"
-                required
-            >
-        </div>
-
-        <div class="inquiry-field">
-            <label for="message">Message</label>
-
-            <textarea
-                id="message"
-                name="message"
-                placeholder="I'm interested in this property..."
-                rows="4"
-                required
-            ></textarea>
-        </div>
-
-        <button type="submit" class="inquiry-submit-button">
-            Send Inquiry
-        </button>
-
-    </form>
-
-</div>
-            </div>
         </section>
+
     </main>
 
+    <!-- FOOTER -->
     <footer class="footer">
-        <a class="footer-brand" href="/">estateone.</a>
-        <p>Real Estate Property Listing Management</p>
-        <span>© 2026 · Helping you find home across India.</span>
+        <a class="footer-brand" href="{{ url_for('home') }}">
+            estateone.
+        </a>
+
+        <p>
+            Real Estate Property Listing Management
+        </p>
+
+        <span>
+            © 2026 · Helping you find home across India.
+        </span>
     </footer>
+
 </body>
 </html>

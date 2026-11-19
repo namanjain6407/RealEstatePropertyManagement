@@ -1,636 +1,565 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>EstateOne | Find Your Place</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css', v=3) }}">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EstateOne | Luxury Real Estate &amp; Property Marketplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Manrope:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3.1" />
 </head>
-
 <body>
+  <!-- =====================================================================
+       NAVIGATION BAR (.navbar)
+  ====================================================================== -->
+  <header class="navbar" id="top">
+    <div class="container navbar-inner">
+      <a href="{{ url_for('home') }}" class="brand" aria-label="EstateOne Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M3 10.5L12 3L21 10.5V20C21 20.5523 20.5523 21 20 21H14.5V14.5H9.5V21H4C3.44772 21 3 20.5523 3 20V10.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">Estate<span>One</span></span>
+      </a>
 
-    <!-- HEADER -->
-    <header class="hero">
+      <button
+        type="button"
+        class="nav-toggle"
+        id="navToggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="navMenu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
 
-        <!-- NAVBAR -->
-        <nav class="navbar">
+      <nav class="nav-menu" id="navMenu" aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li>
+            <a href="{{ url_for('home') }}" class="nav-link active">Explore Properties</a>
+          </li>
+          <li>
+            <a href="{{ url_for('add_property') }}" class="nav-link">List Property</a>
+          </li>
+          <li>
+            <a href="{{ url_for('update_listing_price') }}" class="nav-link">Update Price</a>
+          </li>
+        </ul>
 
-            <a class="brand" href="/">
-                <span class="brand-icon">E</span>
-
-                <span>
-                    estate<span class="brand-light">one</span>
-                </span>
+        <div class="nav-actions">
+          {% if session.get('user_id') %}
+            <div class="user-pill" title="Signed in user">
+              <span class="user-pill-dot"></span>
+              <span class="user-pill-name">{{ session.get('name', 'Member') }}</span>
+              {% if session.get('role') %}
+                <span class="user-pill-role">{{ session.get('role') }}</span>
+              {% endif %}
+            </div>
+            <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm">
+              Logout
             </a>
-
-            <div class="nav-actions">
-
-                <div class="nav-label">
-                    YOUR NEXT CHAPTER STARTS HERE
-                </div>
-
-                <a href="#properties" class="nav-link">
-                    Explore homes ↗
-                </a>
-
-                {% if session.get('user_id') %}
-
-                    <a href="{{ url_for('logout') }}" class="nav-link">
-                        Logout
-                    </a>
-
-                {% else %}
-
-                    <a href="{{ url_for('login') }}" class="nav-link">
-                        Login
-                    </a>
-
-                    <a href="{{ url_for('register') }}" class="nav-link">
-                        Register
-                    </a>
-
-                {% endif %}
-
-            </div>
-
-        </nav>
-
-
-        <!-- HERO CONTENT -->
-        <div class="hero-content">
-
-            <span class="eyebrow">
-
-                <span class="eyebrow-dot"></span>
-
-                FIND A PLACE TO CALL HOME
-
-            </span>
-
-            <h1>
-                Find a place<br>
-                where life <span>happens.</span>
-            </h1>
-
-            <p class="hero-description">
-                Thoughtfully listed properties to help you find
-                the right space, in the right place.
-            </p>
-
-
-            <!-- HERO STATS -->
-            <div class="hero-stats">
-
-                <div>
-
-                    <strong>Across India</strong>
-
-                    <span>
-                        Homes in cities nationwide
-                    </span>
-
-                </div>
-
-                <div class="stat-divider"></div>
-
-                <div>
-
-                    <strong>Made for you</strong>
-
-                    <span>
-                        Search your way
-                    </span>
-
-                </div>
-
-            </div>
-
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-ghost-light btn-sm">
+              Sign In
+            </a>
+            <a href="{{ url_for('register') }}" class="btn btn-mint btn-sm">
+              Get Started
+            </a>
+          {% endif %}
         </div>
+      </nav>
+    </div>
+  </header>
 
-
-        <!-- HERO DECORATIONS -->
-        <div class="hero-decoration decoration-one"></div>
-
-        <div class="hero-decoration decoration-two"></div>
-
-    </header>
-
-
-    <!-- MAIN CONTENT -->
-    <main class="container">
-
-
-        <!-- SEARCH SECTION -->
-        <section class="search-section">
-
-            <div class="search-heading">
-
-                <div>
-
-                    <span class="section-kicker">
-                        SMART PROPERTY SEARCH
-                    </span>
-
-                    <h2>
-                        Let's find your place.
-                    </h2>
-
-                    <p>
-                        Adjust your preferences to discover available listings.
-                    </p>
-
-                </div>
-
-                <span class="search-icon">⌕</span>
-
+  <!-- =====================================================================
+       FLASH MESSAGES (.flash-container)
+  ====================================================================== -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <section class="flash-container" aria-live="polite">
+        <div class="container">
+          {% for category, message in messages %}
+            <div class="flash-alert flash-{{ category }}" role="alert">
+              <div class="flash-content">
+                <span class="flash-badge">{{ category|capitalize }}</span>
+                <p>{{ message }}</p>
+              </div>
+              <button
+                type="button"
+                class="flash-close"
+                aria-label="Dismiss notification"
+                onclick="this.parentElement.remove()"
+              >
+                &times;
+              </button>
             </div>
-
-
-            <!-- SEARCH FORM -->
-            <form action="/#properties"
-                  method="GET"
-                  class="search-form">
-
-
-                <!-- CITY -->
-                <div class="form-group">
-
-                    <label for="city">
-                        CITY
-                    </label>
-
-                    <div class="input-wrap">
-
-                        <span class="input-icon">⌖</span>
-
-                        <input
-                            type="text"
-                            id="city"
-                            name="city"
-                            placeholder="Enter any city"
-                            value="{{ city }}"
-                        >
-
-                    </div>
-
-                </div>
-
-
-                <!-- MAXIMUM BUDGET -->
-                <div class="form-group">
-
-                    <label for="max_budget">
-                        MAXIMUM BUDGET (₹)
-                    </label>
-
-                    <div class="input-wrap">
-
-                        <span class="input-icon">₹</span>
-
-                        <input
-                            type="number"
-                            id="max_budget"
-                            name="max_budget"
-                            min="0"
-                            step="any"
-                            placeholder="Your budget"
-                            value="{{ max_budget }}"
-                        >
-
-                    </div>
-
-                </div>
-
-
-                <!-- ROOMS -->
-                <div class="form-group">
-
-                    <label for="rooms">
-                        NUMBER OF ROOMS
-                    </label>
-
-                    <div class="input-wrap">
-
-                        <span class="input-icon">⌂</span>
-
-                        <input
-                            type="number"
-                            id="rooms"
-                            name="rooms"
-                            min="0"
-                            step="1"
-                            placeholder="Any number"
-                            value="{{ rooms }}"
-                        >
-
-                    </div>
-
-                </div>
-
-
-                <!-- SEARCH BUTTON -->
-                <button type="submit" class="search-button">
-
-                    <span>⌕</span>
-
-                    Find properties
-
-                </button>
-
-            </form>
-
-
-            <!-- CLEAR FILTERS -->
-            <a href="/" class="clear-filters">
-                ↺ Clear all filters
-            </a>
-
-        </section>
-
-
-
-        <!-- PROPERTY LISTINGS -->
-        <section class="listings-section" id="properties">
-
-
-            <!-- SECTION HEADING -->
-            <div class="section-heading listing-heading">
-
-                <div>
-
-                    <span class="section-kicker">
-                        YOUR NEXT ADDRESS
-                    </span>
-
-                    <h2>
-                        Explore properties
-                    </h2>
-
-                    <p>
-                        Find a space that feels right for you.
-                    </p>
-
-                </div>
-
-
-                <!-- RESULTS COUNT -->
-                <div class="results-badge">
-
-                    <span class="results-dot"></span>
-
-                    {{ properties|length }}
-
-                    {{ 'property' if properties|length == 1 else 'properties' }}
-
-                </div>
-
-            </div>
-
-
-
-            <!-- CHECK PROPERTY AVAILABILITY -->
-            {% if properties %}
-
-
-                <div class="property-list">
-
-
-                    <!-- PROPERTY LOOP -->
-                    {% for property in properties %}
-
-
-                        <article class="property-row">
-
-
-                            <!-- PROPERTY VISUAL -->
-                            <div class="property-visual">
-
-                                <div class="visual-shape shape-one"></div>
-
-                                <div class="visual-shape shape-two"></div>
-
-
-                                <div class="visual-content">
-
-                                    <span class="visual-icon">
-                                        ⌂
-                                    </span>
-
-                                    <span class="visual-label">
-                                        YOUR FUTURE HOME
-                                    </span>
-
-                                </div>
-
-
-                                <span class="photo-note">
-                                    PHOTO COMING SOON
-                                </span>
-
-                            </div>
-
-
-
-                            <!-- PROPERTY DETAILS -->
-                            <div class="property-details">
-
-
-                                <!-- PROPERTY TAGS -->
-                                <div class="property-tags">
-
-                                    <span class="type-tag">
-
-                                        {{ property.property_type }}
-
-                                    </span>
-
-
-                                    <span class="listing-tag">
-
-                                        For {{ property.listing_type }}
-
-                                    </span>
-
-                                </div>
-
-
-
-                                <!-- PROPERTY TITLE -->
-                                <h3>
-
-                                    <a
-                                        class="property-title-link"
-                                        href="{{ url_for('property_details', property_id=property.property_id) }}"
-                                    >
-
-                                        {{ property.title }}
-
-                                    </a>
-
-                                </h3>
-
-
-
-                                <!-- PROPERTY LOCATION -->
-                                <p class="location">
-
-                                    <span>⌖</span>
-
-
-                                    {% if property.locality and property.locality|lower != property.city|lower %}
-
-                                        {{ property.locality }}, {{ property.city }}
-
-                                    {% else %}
-
-                                        {{ property.city }}
-
-                                    {% endif %}
-
-                                </p>
-
-
-
-                                <!-- PROPERTY FEATURES -->
-                                <div class="property-features">
-
-                                    <span>
-
-                                        <b>↔</b>
-
-                                        {{ property.area_sqft }} sq. ft.
-
-                                    </span>
-
-
-                                    <span>
-
-                                        <b>⌂</b>
-
-                                        {{ property.rooms }} rooms
-
-                                    </span>
-
-                                </div>
-
-
-
-                                <!-- AGENT INFORMATION -->
-                                <div class="agent-info">
-
-
-                                    <div class="agent-avatar">
-
-                                        {{ property.agent_name[0]|upper }}
-
-                                    </div>
-
-
-
-                                    <div class="agent-text">
-
-                                        <span>
-                                            LISTED BY
-                                        </span>
-
-                                        <strong>
-                                            {{ property.agent_name }}
-                                        </strong>
-
-                                    </div>
-
-                                </div>
-
-                            </div>
-
-
-
-                            <!-- PROPERTY PRICE -->
-                            <div class="property-price">
-
-
-                                <span class="price-label">
-                                    LISTED PRICE
-                                </span>
-
-
-
-                                <!-- PRICE -->
-                                <div class="price">
-
-                                    ₹{{ "{:,.0f}".format(property.price) }}
-
-                                </div>
-
-
-
-                                <!-- PRICE TYPE -->
-                                {% if property.listing_type == 'Rent' %}
-
-                                    <span class="price-period">
-                                        per month
-                                    </span>
-
-                                {% else %}
-
-                                    <span class="price-period">
-                                        asking price
-                                    </span>
-
-                                {% endif %}
-
-
-
-                                <!-- PROPERTY STATUS -->
-                                <span class="status-pill">
-
-                                    <span></span>
-
-                                    {{ property.status }}
-
-                                </span>
-
-
-
-                                <!-- VIEW DETAILS -->
-                                <a
-                                    class="view-details-button"
-                                    href="{{ url_for('property_details', property_id=property.property_id) }}"
-                                >
-
-                                    View details
-
-                                </a>
-
-
-
-                                <!-- AGENT PHONE -->
-                                <a
-                                    class="phone-link"
-                                    href="tel:{{ property.agent_phone }}"
-                                >
-
-                                    {{ property.agent_phone }}
-
-                                </a>
-
-
-                            </div>
-
-
-                        </article>
-
-
-                    {% endfor %}
-
-
-                </div>
-
-
-
-            <!-- NO PROPERTIES -->
-            {% else %}
-
-
-                <div class="empty-state">
-
-
-                    <div class="empty-icon">
-                        ⌕
-                    </div>
-
-
-                    <h3>
-                        No matching properties yet
-                    </h3>
-
-
-                    <p>
-
-                        Try another city or increase your budget
-                        to see more available listings.
-
-                    </p>
-
-
-                    <a href="/" class="empty-button">
-
-                        View all properties
-
-                    </a>
-
-
-                </div>
-
-
-            {% endif %}
-
-
-        </section>
-
-
-
-        <!-- BOTTOM BANNER -->
-        <section class="bottom-banner">
-
-
-            <div class="banner-mark">
-                E.
-            </div>
-
-
-            <div>
-
-                <h3>
-                    Every great story starts somewhere.
-                </h3>
-
-                <p>
-                    Let your next chapter begin with the right address.
-                </p>
-
-            </div>
-
-
-            <a href="#properties">
-
-                Explore listings ↑
-
-            </a>
-
-
-        </section>
-
-
-    </main>
-
-
-
-    <!-- FOOTER -->
-    <footer class="footer">
-
-
-        <a class="footer-brand" href="/">
-            estateone.
-        </a>
-
-
-        <p>
-            Real Estate Property Listing Management
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  {% endwith %}
+
+  <!-- =====================================================================
+       HERO & PROPERTY SEARCH SECTION (.hero & .search-section)
+  ====================================================================== -->
+  <section class="hero">
+    <div class="hero-backdrop" aria-hidden="true"></div>
+    <div class="container hero-inner">
+      <div class="hero-content">
+        <span class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          Curated Residences &amp; Verified Listings
+        </span>
+        <h1 class="hero-title">
+          Discover Architectural Living Designed Around Your Future.
+        </h1>
+        <p class="hero-subtitle">
+          Explore verified penthouses, coastal villas, modern apartments, and prime investment properties across India’s premier neighborhoods—backed by dedicated property advisors.
         </p>
 
+        <div class="hero-metrics">
+          <div class="metric-item">
+            <strong>{{ properties|length }}</strong>
+            <span>Active Available Listings</span>
+          </div>
+          <div class="metric-divider"></div>
+          <div class="metric-item">
+            <strong>100%</strong>
+            <span>Agent-Verified Properties</span>
+          </div>
+          <div class="metric-divider"></div>
+          <div class="metric-item">
+            <strong>Zero</strong>
+            <span>Hidden Brokerage Fees</span>
+          </div>
+        </div>
+      </div>
 
-        <span>
-            © 2026 · Helping you find home across India.
-        </span>
+      <!-- Elevated Property Search Card (.search-section) -->
+      <div class="search-section" id="search">
+        <div class="search-header">
+          <div>
+            <h2>Find Your Next Address</h2>
+            <p>Filter live inventory by city, maximum budget, or room configuration</p>
+          </div>
+          {% if city or max_budget or rooms %}
+            <a href="{{ url_for('home') }}" class="reset-link">
+              Reset Filters &times;
+            </a>
+          {% endif %}
+        </div>
 
+        <form action="{{ url_for('home') }}" method="GET" class="search-form">
+          <div class="search-field">
+            <label for="city">Location / City</label>
+            <div class="input-with-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 21C16 17 19 13.4183 19 9.5C19 5.35786 15.866 2 12 2C8.13401 2 5 5.35786 5 9.5C5 13.4183 8 17 12 21Z" stroke="currentColor" stroke-width="1.8"/>
+                <circle cx="12" cy="9.5" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+              <input
+                type="text"
+                id="city"
+                name="city"
+                value="{{ city or '' }}"
+                placeholder="e.g. Bengaluru, Mumbai, Pune"
+              />
+            </div>
+          </div>
 
-    </footer>
+          <div class="search-field">
+            <label for="max_budget">Maximum Budget (INR)</label>
+            <div class="input-with-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6 4H18M6 9H18M6 14L14.5 21M6 14H10.5C13.2614 14 15.5 11.7614 15.5 9C15.5 6.23858 13.2614 4 10.5 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <input
+                type="number"
+                id="max_budget"
+                name="max_budget"
+                min="0"
+                step="any"
+                value="{{ max_budget or '' }}"
+                placeholder="e.g. 5000000"
+              />
+            </div>
+          </div>
 
+          <div class="search-field">
+            <label for="rooms">Rooms (BHK / Units)</label>
+            <div class="input-with-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 20V11C3 9.89543 3.89543 9 5 9H19C20.1046 9 21 9.89543 21 11V20M3 16H21M7 9V6C7 4.89543 7.89543 4 9 4H15C16.1046 4 17 4.89543 17 6V9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <input
+                type="number"
+                id="rooms"
+                name="rooms"
+                min="0"
+                step="1"
+                value="{{ rooms or '' }}"
+                placeholder="Any rooms (e.g. 2, 3)"
+              />
+            </div>
+          </div>
 
+          <div class="search-submit">
+            <button type="submit" class="btn btn-navy btn-full">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+                <path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              Search Properties
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       FEATURED PROPERTY LISTINGS (.property-list & .property-card)
+  ====================================================================== -->
+  <main class="section" id="listings">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Portfolio Showcase</span>
+          <h2 class="section-title">
+            {% if city or max_budget or rooms %}
+              Matching Properties ({{ properties|length }})
+            {% else %}
+              Featured Luxury Properties
+            {% endif %}
+          </h2>
+        </div>
+
+        <div class="section-actions">
+          {% if city %}
+            <span class="filter-chip">City: <strong>{{ city }}</strong></span>
+          {% endif %}
+          {% if max_budget %}
+            <span class="filter-chip">Max Budget: <strong>₹{{ "{:,.0f}".format(max_budget|float) }}</strong></span>
+          {% endif %}
+          {% if rooms %}
+            <span class="filter-chip">Rooms: <strong>{{ rooms }}</strong></span>
+          {% endif %}
+          <a href="{{ url_for('add_property') }}" class="btn btn-outline-navy btn-sm">
+            + Post New Listing
+          </a>
+        </div>
+      </div>
+
+      {% if properties %}
+        <div class="property-list">
+          {% for property in properties %}
+            {# Curated luxury architectural photography mapped deterministically by property_type & property_id #}
+            {% set ptype = (property.property_type or 'Flat')|lower %}
+            {% set idx = (property.property_id or loop.index) % 3 %}
+            {% if ptype == 'house' %}
+              {% if idx == 0 %}
+                {% set card_img = 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1000&q=80' %}
+              {% elif idx == 1 %}
+                {% set card_img = 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80' %}
+              {% else %}
+                {% set card_img = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80' %}
+              {% endif %}
+            {% elif ptype == 'plot' %}
+              {% set card_img = 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=80' %}
+            {% elif ptype in ['room', 'pg', 'hostel'] %}
+              {% if idx == 0 %}
+                {% set card_img = 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1000&q=80' %}
+              {% else %}
+                {% set card_img = 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1000&q=80' %}
+              {% endif %}
+            {% else %}
+              {% if idx == 0 %}
+                {% set card_img = 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1000&q=80' %}
+              {% elif idx == 1 %}
+                {% set card_img = 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80' %}
+              {% else %}
+                {% set card_img = 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80' %}
+              {% endif %}
+            {% endif %}
+
+            <article class="property-card">
+              <a
+                href="{{ url_for('property_details', property_id=property.property_id) }}"
+                class="property-card-media"
+                aria-label="View details for {{ property.title }}"
+              >
+                <img
+                  src="{{ card_img }}"
+                  alt="{{ property.title }} in {{ property.locality }}, {{ property.city }}"
+                  loading="lazy"
+                />
+                <div class="property-card-overlay"></div>
+
+                <div class="property-card-badges">
+                  <span class="badge {% if property.listing_type == 'Rent' %}badge-forest{% else %}badge-navy{% endif %}">
+                    For {{ property.listing_type }}
+                  </span>
+                  <span class="badge badge-glass">
+                    {{ property.property_type }}
+                  </span>
+                </div>
+
+                <span class="property-card-id">ID #{{ property.property_id }}</span>
+              </a>
+
+              <div class="property-card-body">
+                <div class="property-price-row">
+                  <p class="property-price">
+                    ₹{{ "{:,.0f}".format(property.price|float) }}
+                    {% if property.listing_type == 'Rent' %}
+                      <span>/ month</span>
+                    {% endif %}
+                  </p>
+                  <span class="status-tag">{{ property.status }}</span>
+                </div>
+
+                <h3 class="property-title">
+                  <a href="{{ url_for('property_details', property_id=property.property_id) }}">
+                    {{ property.title }}
+                  </a>
+                </h3>
+
+                <p class="property-location">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 21C16 17 19 13.4183 19 9.5C19 5.35786 15.866 2 12 2C8.13401 2 5 5.35786 5 9.5C5 13.4183 8 17 12 21Z" stroke="currentColor" stroke-width="1.8"/>
+                    <circle cx="12" cy="9.5" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+                  </svg>
+                  <span>{{ property.locality }}, {{ property.city }}</span>
+                </p>
+
+                <div class="property-specs">
+                  <div class="spec-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M3 20V11C3 9.89543 3.89543 9 5 9H19C20.1046 9 21 9.89543 21 11V20M3 16H21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                    <span><strong>{{ property.rooms }}</strong> {{ 'Room' if property.rooms == 1 else 'Rooms' }}</span>
+                  </div>
+
+                  <div class="spec-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M4 8V4H8M20 8V4H16M4 16V20H8M20 16V20H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span><strong>{{ "{:,.0f}".format(property.area_sqft|float) }}</strong> sq.ft</span>
+                  </div>
+
+                  <div class="spec-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M3 21H21M5 21V7L13 3V21M19 21V11L13 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>{{ property.property_type }}</span>
+                  </div>
+                </div>
+
+                <div class="property-card-footer">
+                  <div class="agent-mini">
+                    <div class="agent-avatar" aria-hidden="true">
+                      {{ (property.agent_name or 'A')[0]|upper }}
+                    </div>
+                    <div class="agent-info">
+                      <span class="agent-label">Listing Advisor</span>
+                      <span class="agent-name">{{ property.agent_name }}</span>
+                    </div>
+                  </div>
+
+                  <a
+                    href="{{ url_for('property_details', property_id=property.property_id) }}"
+                    class="card-cta"
+                  >
+                    View Details
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </a>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-state-icon" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M20 20L16.5 16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3>No Properties Match Your Current Filters</h3>
+          <p>
+            Try widening your maximum budget, adjusting the room count, or clearing your city filter to browse all available luxury listings.
+          </p>
+          <div class="empty-state-actions">
+            <a href="{{ url_for('home') }}" class="btn btn-navy">
+              Show All Properties
+            </a>
+            <a href="{{ url_for('add_property') }}" class="btn btn-outline-navy">
+              List a Property
+            </a>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       WHY ESTATEONE / MARKETPLACE PILLARS
+  ====================================================================== -->
+  <section class="section section-surface">
+    <div class="container">
+      <div class="section-header section-header-center">
+        <div>
+          <span class="section-kicker">The EstateOne Standard</span>
+          <h2 class="section-title">Precision Property Management &amp; Advisory</h2>
+        </div>
+      </div>
+
+      <div class="pillars-grid">
+        <div class="pillar-card">
+          <div class="pillar-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M9 12L11 14L15 10M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3>Verified Availability</h3>
+          <p>Every property displayed on EstateOne is actively tracked with real-time availability status and transparent square-footage specifications.</p>
+        </div>
+
+        <div class="pillar-card">
+          <div class="pillar-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M17 21V19C17 16.7909 15.2091 15 13 15H5C2.79086 15 1 16.7909 1 19V21M9 11C11.2091 11 13 9.20914 13 7C13 4.79086 11.2091 3 9 3C6.79086 3 5 4.79086 5 7C5 9.20914 6.79086 11 9 11ZM23 21V19C22.9986 17.1771 21.765 15.5857 20 15.13M16 3.13C17.7699 3.58317 19.0078 5.17799 19.0078 7.005C19.0078 8.83201 17.7699 10.4268 16 10.88" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3>Direct Advisor Access</h3>
+          <p>Connect directly with assigned listing agents, view verified contact credentials, and submit property inquiries without intermediaries.</p>
+        </div>
+
+        <div class="pillar-card">
+          <div class="pillar-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2V22M17 5H9.5C7.01472 5 5 7.01472 5 9.5C5 11.9853 7.01472 14 9.5 14H14.5C16.9853 14 19 16.0147 19 18.5C19 20.9853 16.9853 23 14.5 23H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3>Dynamic Price Management</h3>
+          <p>Authorized agents and property managers can publish new residences or adjust listing valuations instantaneously with full audit integrity.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       CALL TO ACTION BANNER (.cta-banner)
+  ====================================================================== -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-banner">
+        <div class="cta-content">
+          <span class="eyebrow">For Property Owners &amp; Agents</span>
+          <h2>Ready to Showcase Your Property to Qualified Buyers?</h2>
+          <p>
+            Publish your residential or commercial listing in minutes, assign a dedicated advisor, and manage live market pricing from one unified workspace.
+          </p>
+        </div>
+        <div class="cta-actions">
+          <a href="{{ url_for('add_property') }}" class="btn btn-mint btn-lg">
+            Publish a Listing
+          </a>
+          <a href="{{ url_for('update_listing_price') }}" class="btn btn-outline-light btn-lg">
+            Update Listing Price
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       MULTI-COLUMN FOOTER (.footer)
+  ====================================================================== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="{{ url_for('home') }}" class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M3 10.5L12 3L21 10.5V20C21 20.5523 20.5523 21 20 21H14.5V14.5H9.5V21H4C3.44772 21 3 20.5523 3 20V10.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span class="brand-text">Estate<span>One</span></span>
+          </a>
+          <p class="footer-desc">
+            EstateOne is a modern real estate property listing and advisory marketplace built for transparent property discovery, seamless agent collaboration, and precision portfolio management.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Marketplace</h4>
+          <ul>
+            <li><a href="{{ url_for('home') }}">Browse All Properties</a></li>
+            <li><a href="{{ url_for('home', rooms=3) }}">3 BHK Residences</a></li>
+            <li><a href="{{ url_for('home', city='Bengaluru') }}">Properties in Bengaluru</a></li>
+            <li><a href="{{ url_for('home', city='Mumbai') }}">Properties in Mumbai</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Management</h4>
+          <ul>
+            <li><a href="{{ url_for('add_property') }}">Add New Property</a></li>
+            <li><a href="{{ url_for('update_listing_price') }}">Update Property Price</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Account Portal</h4>
+          <ul>
+            {% if session.get('user_id') %}
+              <li><a href="{{ url_for('logout') }}">Sign Out ({{ session.get('name', 'User') }})</a></li>
+            {% else %}
+              <li><a href="{{ url_for('login') }}">Member Sign In</a></li>
+              <li><a href="{{ url_for('register') }}">Create Buyer / Agent Account</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 EstateOne Real Estate Property Listing Management System. All rights reserved.</p>
+        <p class="footer-tag">Crafted for Luxury Living &amp; Verified Real Estate</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const toggle = document.getElementById("navToggle");
+      const menu = document.getElementById("navMenu");
+      if (toggle && menu) {
+        toggle.addEventListener("click", function () {
+          const isOpen = menu.classList.toggle("is-open");
+          toggle.setAttribute("aria-expanded", String(isOpen));
+        });
+
+        // Close mobile menu when a navigation link is clicked
+        menu.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", function () {
+            menu.classList.remove("is-open");
+            toggle.setAttribute("aria-expanded", "false");
+          });
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
