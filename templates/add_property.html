@@ -1,213 +1,959 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ property.title }} | estateone</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=6">
+    <title>Add Property Listing | EstateOne</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ==========================================================================
+           EstateOne Add Property Page - Premium Design System
+           ========================================================================== */
+        :root {
+            --brand-navy-deep: #091924;
+            --brand-navy: #0e2433;
+            --brand-navy-light: #16364a;
+            --brand-mint: #b7e4c7;
+            --brand-mint-dark: #27563f;
+            --brand-surface: #ffffff;
+            --brand-bg: #f5f8fa;
+            --brand-border: #e3ebf0;
+            --brand-border-focus: #315e49;
+            --brand-text-dark: #122430;
+            --brand-text-muted: #667c8a;
+            --shadow-subtle: 0 4px 20px rgba(14, 36, 51, 0.04);
+            --shadow-card: 0 16px 48px -10px rgba(14, 36, 51, 0.08);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-pill: 9999px;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--brand-bg);
+            color: var(--brand-text-dark);
+            margin: 0;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --------------------------------------------------------------------------
+           1. HERO & TOP NAVIGATION
+           -------------------------------------------------------------------------- */
+        .hero.add-hero {
+            background:
+                radial-gradient(ellipse 700px 320px at 80% 20%, rgba(183, 228, 199, 0.14), transparent 70%),
+                radial-gradient(circle 450px at 15% 90%, rgba(39, 86, 63, 0.22), transparent 60%),
+                linear-gradient(135deg, var(--brand-navy-deep) 0%, var(--brand-navy) 60%, var(--brand-navy-light) 100%);
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            padding: 0 6%;
+            min-height: 420px;
+            border-bottom: 1px solid rgba(183, 228, 199, 0.15);
+        }
+
+        .hero.add-hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+        }
+
+        .navbar {
+            max-width: 1260px;
+            margin: 0 auto;
+            min-height: 86px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            position: relative;
+            z-index: 20;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #ffffff;
+            font-family: 'Manrope', sans-serif;
+            font-weight: 800;
+            font-size: 24px;
+            letter-spacing: -0.8px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #b7e4c7 0%, #74c69d 100%);
+            color: var(--brand-navy-deep);
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: 900;
+            box-shadow: 0 4px 14px rgba(183, 228, 199, 0.35);
+        }
+
+        .brand-light {
+            color: var(--brand-mint);
+        }
+
+        .brand-dot {
+            color: #52b788;
+            font-size: 28px;
+            line-height: 0;
+            margin-left: -2px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 18px;
+            border-radius: var(--radius-pill);
+            font-size: 13px;
+            font-weight: 700;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            text-decoration: none;
+            backdrop-filter: blur(8px);
+            transition: all 0.2s ease;
+        }
+
+        .nav-link-btn:hover {
+            background: #ffffff;
+            color: var(--brand-navy-deep);
+            transform: translateY(-1px);
+        }
+
+        .hero-content.add-hero-content {
+            max-width: 1260px;
+            margin: 0 auto;
+            padding: 48px 0 54px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(183, 228, 199, 0.12);
+            border: 1px solid rgba(183, 228, 199, 0.32);
+            padding: 6px 15px;
+            border-radius: var(--radius-pill);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            color: var(--brand-mint);
+            text-transform: uppercase;
+            margin-bottom: 18px;
+            backdrop-filter: blur(8px);
+        }
+
+        .pulse-indicator {
+            width: 8px;
+            height: 8px;
+            background: #52b788;
+            border-radius: 50%;
+            box-shadow: 0 0 0 0 rgba(82, 183, 136, 0.7);
+            animation: pulseGlow 2s infinite;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 0 0 rgba(82, 183, 136, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(82, 183, 136, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(82, 183, 136, 0); }
+        }
+
+        .add-hero-content h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(34px, 4.2vw, 54px);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -2px;
+            margin: 0 0 14px 0;
+            color: #ffffff;
+            max-width: 780px;
+        }
+
+        .hero-highlight {
+            background: linear-gradient(120deg, #b7e4c7 20%, #74c69d 80%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        .hero-description {
+            font-size: 15.5px;
+            line-height: 1.65;
+            color: #c0d1dc;
+            max-width: 620px;
+            margin: 0;
+        }
+
+        /* --------------------------------------------------------------------------
+           2. MAIN FORM CONTAINER & CARD
+           -------------------------------------------------------------------------- */
+        .container.add-page {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 0 4% 80px;
+            position: relative;
+        }
+
+        .add-form-card {
+            background: var(--brand-surface);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--brand-border);
+            padding: 44px 48px;
+            margin-top: -50px;
+            position: relative;
+            z-index: 30;
+            box-shadow: var(--shadow-card);
+        }
+
+        .form-card-intro {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding-bottom: 28px;
+            border-bottom: 1px solid #edf2f5;
+            margin-bottom: 34px;
+            flex-wrap: wrap;
+        }
+
+        .form-card-intro-title h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+            color: var(--brand-navy);
+            margin: 0 0 4px 0;
+        }
+
+        .form-card-intro-title p {
+            color: var(--brand-text-muted);
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #edf7f0;
+            border: 1px solid #d4ebdc;
+            padding: 6px 14px;
+            border-radius: var(--radius-pill);
+            color: var(--brand-mint-dark);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* --------------------------------------------------------------------------
+           3. FORM GRID & LOGICAL SECTIONS
+           -------------------------------------------------------------------------- */
+        .add-property-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px 26px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        /* Section Separator & Heading */
+        .form-section-banner {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding-top: 24px;
+            margin-top: 10px;
+            border-top: 1px solid #edf2f5;
+        }
+
+        .form-section-banner:first-of-type {
+            border-top: none;
+            padding-top: 0;
+            margin-top: 0;
+        }
+
+        .section-step-num {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #edf6f0 0%, #dbefe1 100%);
+            border: 1px solid #b7e4c7;
+            color: var(--brand-mint-dark);
+            display: grid;
+            place-items: center;
+            font-family: 'Manrope', sans-serif;
+            font-size: 13.5px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .section-heading-text h3 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            color: var(--brand-navy);
+            margin: 0;
+        }
+
+        .section-heading-text p {
+            color: var(--brand-text-muted);
+            font-size: 12px;
+            margin: 2px 0 0 0;
+        }
+
+        /* Input Field Component */
+        .add-field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .add-field label {
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #3b5060;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .required-star {
+            color: #d9383a;
+            font-size: 13px;
+            margin-left: 3px;
+        }
+
+        .optional-tag {
+            font-size: 10px;
+            font-weight: 600;
+            color: #92a2ad;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+
+        /* Input Controls */
+        .input-control-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-control-wrap input,
+        .input-control-wrap select,
+        .add-field textarea {
+            width: 100%;
+            background: #fbfdfc;
+            border: 1.5px solid #dbe3e8;
+            border-radius: var(--radius-md);
+            padding: 13px 15px;
+            font-family: inherit;
+            font-size: 14px;
+            color: var(--brand-text-dark);
+            font-weight: 500;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .input-control-wrap input:focus,
+        .input-control-wrap select:focus,
+        .add-field textarea:focus {
+            border-color: var(--brand-border-focus);
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(49, 94, 73, 0.12);
+            outline: none;
+        }
+
+        .input-control-wrap input::placeholder,
+        .add-field textarea::placeholder {
+            color: #9cb0bd;
+            font-weight: 400;
+        }
+
+        /* Custom dropdown chevron */
+        .input-control-wrap select {
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b5060' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            background-size: 14px;
+            padding-right: 40px;
+            cursor: pointer;
+        }
+
+        .add-field textarea {
+            min-height: 96px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .field-helper {
+            font-size: 11.5px;
+            color: #7d909c;
+            margin: 2px 0 0 2px;
+        }
+
+        /* --------------------------------------------------------------------------
+           4. FORM ACTIONS (SUBMIT / RESET / CANCEL)
+           -------------------------------------------------------------------------- */
+        .form-actions-bar {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 28px;
+            margin-top: 14px;
+            border-top: 1px solid #edf2f5;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .action-left-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .btn-cancel {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 22px;
+            background: #f4f7f9;
+            color: #486070;
+            border: 1px solid #d8e2e8;
+            border-radius: var(--radius-md);
+            font-size: 13.5px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-cancel:hover {
+            background: #e8eef2;
+            color: var(--brand-navy);
+        }
+
+        .btn-reset {
+            background: none;
+            border: none;
+            color: #7b8e9b;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 8px 12px;
+            transition: color 0.2s ease;
+        }
+
+        .btn-reset:hover {
+            color: #d9383a;
+            text-decoration: underline;
+        }
+
+        .btn-submit-publish {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 13px 32px;
+            background: var(--brand-navy);
+            color: #ffffff;
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(14, 36, 51, 0.18);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .btn-submit-publish:hover {
+            background: #27563f;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(39, 86, 63, 0.28);
+        }
+
+        .btn-submit-publish:active {
+            transform: translateY(0);
+        }
+
+        /* --------------------------------------------------------------------------
+           5. FLASH MESSAGES
+           -------------------------------------------------------------------------- */
+        .flash-messages {
+            margin: 20px 0 0 0;
+        }
+
+        .flash-message {
+            padding: 14px 20px;
+            border-radius: var(--radius-md);
+            font-size: 13.5px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .flash-message.success {
+            background: #ebfaf0;
+            color: #1b4332;
+            border: 1px solid #b7e4c7;
+        }
+
+        .flash-message.error {
+            background: #fff0f0;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        /* --------------------------------------------------------------------------
+           6. MODERN FOOTER
+           -------------------------------------------------------------------------- */
+        .footer {
+            background: #ffffff;
+            border-top: 1px solid var(--brand-border);
+            padding: 38px 6% 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .footer-brand {
+            font-family: 'Manrope', sans-serif;
+            font-weight: 800;
+            font-size: 20px;
+            color: var(--brand-navy);
+            text-decoration: none;
+        }
+
+        .footer p,
+        .footer span {
+            color: #899ba8;
+            font-size: 12px;
+            margin: 0;
+        }
+
+        /* --------------------------------------------------------------------------
+           7. RESPONSIVE BREAKPOINTS (Tablet & Mobile)
+           -------------------------------------------------------------------------- */
+        @media (max-width: 768px) {
+            .hero.add-hero {
+                min-height: auto;
+                padding: 0 5%;
+            }
+
+            .add-form-card {
+                padding: 30px 22px;
+                margin-top: -30px;
+            }
+
+            .add-property-form {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .form-actions-bar {
+                flex-direction: column-reverse;
+                align-items: stretch;
+                gap: 14px;
+            }
+
+            .action-left-group {
+                justify-content: space-between;
+                width: 100%;
+            }
+
+            .btn-submit-publish {
+                width: 100%;
+                justify-content: center;
+                padding: 14px;
+            }
+
+            .footer {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+                padding: 26px 6%;
+            }
+        }
+    </style>
 </head>
-<body class="property-details-body">
+<body>
 
-    <header class="details-navbar">
-        <a class="details-brand" href="{{ url_for('home') }}">
-            estate<span>one</span><i>.</i>
-        </a>
+    <!-- ========================================================================
+         HERO SECTION WITH TOP NAVIGATION
+         ======================================================================== -->
+    <header class="hero add-hero">
 
-        <a class="details-back-button" href="{{ url_for('home') }}">
-            <span>←</span> Back to listings
-        </a>
-    </header>
+        <!-- NAVBAR -->
+        <nav class="navbar">
+            <a class="brand" href="{{ url_for('home') }}">
+                <span class="brand-icon">E</span>
+                <span>estate<span class="brand-light">one</span></span>
+                <span class="brand-dot">•</span>
+            </a>
 
-    <main class="property-details-container">
+            <div class="nav-actions">
+                <a href="{{ url_for('home') }}" class="nav-link-btn">
+                    <span>←</span>
+                    <span>Back to listings</span>
+                </a>
+            </div>
+        </nav>
 
-        <div class="details-breadcrumb">
-            <a href="{{ url_for('home') }}">Home</a>
-            <span>/</span>
-            <span>Property details</span>
+        <!-- HERO CONTENT -->
+        <div class="hero-content add-hero-content">
+            <div class="hero-badge">
+                <span class="pulse-indicator"></span>
+                <span>Agent Studio · Property Publishing</span>
+            </div>
+
+            <h1>
+                Publish a new<br>
+                property <span class="hero-highlight">listing.</span>
+            </h1>
+
+            <p class="hero-description">
+                Submit comprehensive property specifications, verified locality coordinates, and asking terms to immediately showcase this property across India.
+            </p>
         </div>
 
-        <!-- PHOTO GALLERY PLACEHOLDERS -->
-        <section class="property-gallery" aria-label="Property photo gallery">
-            <div class="gallery-tile gallery-main">
-                <div class="gallery-placeholder-icon">⌂</div>
-                <span class="gallery-label">MAIN PROPERTY PHOTO</span>
-                <p>Property photos will appear here</p>
+    </header>
+
+    <!-- ========================================================================
+         MAIN FORM CONTAINER
+         ======================================================================== -->
+    <main class="container add-page">
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">
+                            <span>ℹ</span>
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- FORM CARD -->
+        <div class="add-form-card">
+
+            <div class="form-card-intro">
+                <div class="form-card-intro-title">
+                    <h2>Listing Information Sheet</h2>
+                    <p>Complete the required fields below to create a verified public listing.</p>
+                </div>
+                <div class="status-badge">
+                    <span>●</span>
+                    <span>Ready for Publishing</span>
+                </div>
             </div>
 
-            <div class="gallery-side">
-                <div class="gallery-tile gallery-interior">
-                    <div class="gallery-small-icon">▧</div>
-                    <span class="gallery-label">INTERIOR PHOTO</span>
-                    <p>Photo coming soon</p>
-                </div>
+            <form action="{{ url_for('add_property') }}" method="POST" class="add-property-form">
 
-                <div class="gallery-tile gallery-extra">
-                    <div class="gallery-small-icon">＋</div>
-                    <span class="gallery-label">MORE PHOTOS</span>
-                    <p>Gallery coming soon</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- PROPERTY SUMMARY AND CONTACT CARD -->
-        <section class="details-main-grid">
-
-            <div class="details-primary">
-
-                <div class="details-listing-labels">
-                    <span class="detail-type-tag">{{ property.property_type }}</span>
-                    <span class="detail-sale-tag">For {{ property.listing_type }}</span>
-                    <span class="detail-status-tag">{{ property.status }}</span>
-                </div>
-
-                <h1 class="details-property-title">{{ property.title }}</h1>
-
-                <p class="details-property-location">
-                    <span>⌖</span>
-                    {{ property.locality }}, {{ property.city }}
-                </p>
-
-                <div class="details-price-row">
-                    <div>
-                        <span class="details-eyebrow">LISTING PRICE</span>
-                        <div class="details-price">
-                            ₹{{ "{:,.0f}".format(property.price) }}
-                            {% if property.listing_type == "Rent" %}
-                                <span class="price-period">/ month</span>
-                            {% endif %}
-                        </div>
-                    </div>
-
-                    <div class="property-reference">
-                        <span>PROPERTY ID</span>
-                        <strong>#{{ property.property_id }}</strong>
+                <!-- ============================================================
+                     SECTION 1: BASIC PROPERTY INFORMATION
+                     ============================================================ -->
+                <div class="form-section-banner">
+                    <div class="section-step-num">01</div>
+                    <div class="section-heading-text">
+                        <h3>Basic Property Information</h3>
+                        <p>Provide the public headline, category, and listing agreement type.</p>
                     </div>
                 </div>
 
-                <div class="details-section-heading">
-                    <div>
-                        <span class="details-eyebrow">AT A GLANCE</span>
-                        <h2>Property overview</h2>
+                <!-- 1. TITLE (FULL WIDTH) -->
+                <div class="add-field full-width">
+                    <label for="title">
+                        <span>Property Title <span class="required-star">*</span></span>
+                        <span class="optional-tag">Max 150 characters</span>
+                    </label>
+                    <div class="input-control-wrap">
+                        <input
+                            type="text"
+                            id="title"
+                            name="title"
+                            placeholder="e.g. Spacious 3 BHK Luxury Apartment with Panoramic Balcony"
+                            maxlength="150"
+                            required
+                        >
+                    </div>
+                    <span class="field-helper">A catchy, descriptive headline shown at the top of listing cards.</span>
+                </div>
+
+                <!-- 2. PROPERTY TYPE -->
+                <div class="add-field">
+                    <label for="property_type">
+                        <span>Property Category <span class="required-star">*</span></span>
+                    </label>
+                    <div class="input-control-wrap">
+                        <select id="property_type" name="property_type" required>
+                            <option value="">Select property type</option>
+                            <option value="Flat">Flat / Apartment</option>
+                            <option value="House">House / Independent Villa</option>
+                            <option value="Plot">Plot / Residential Land</option>
+                            <option value="Room">Single Room</option>
+                            <option value="PG">Paying Guest (PG)</option>
+                            <option value="Hostel">Hostel Accommodation</option>
+                        </select>
                     </div>
                 </div>
 
-                <div class="property-facts-grid">
-                    <div class="property-fact">
-                        <span class="fact-icon">↔</span>
-                        <div>
-                            <span class="fact-label">Area</span>
-                            <strong>{{ property.area_sqft }} sq.ft.</strong>
-                        </div>
-                    </div>
-
-                    <div class="property-fact">
-                        <span class="fact-icon">▦</span>
-                        <div>
-                            <span class="fact-label">Rooms</span>
-                            <strong>{{ property.rooms }}</strong>
-                        </div>
-                    </div>
-
-                    <div class="property-fact">
-                        <span class="fact-icon">⌂</span>
-                        <div>
-                            <span class="fact-label">Property type</span>
-                            <strong>{{ property.property_type }}</strong>
-                        </div>
-                    </div>
-
-                    <div class="property-fact">
-                        <span class="fact-icon">₹</span>
-                        <div>
-                            <span class="fact-label">Listing type</span>
-                            <strong>For {{ property.listing_type }}</strong>
-                        </div>
+                <!-- 3. LISTING TYPE -->
+                <div class="add-field">
+                    <label for="listing_type">
+                        <span>Listing Type <span class="required-star">*</span></span>
+                    </label>
+                    <div class="input-control-wrap">
+                        <select id="listing_type" name="listing_type" required>
+                            <option value="">Select listing type</option>
+                            <option value="Sale">For Sale (Direct Purchase)</option>
+                            <option value="Rent">For Rent (Monthly Lease)</option>
+                        </select>
                     </div>
                 </div>
 
-                <section class="details-location-section">
-                    <span class="details-eyebrow">LOCATION</span>
-                    <h2>Where you'll find it</h2>
-
-                    <div class="details-address-card">
-                        <div class="address-icon">⌖</div>
-                        <div>
-                            <strong>{{ property.locality }}, {{ property.city }}</strong>
-
-                            {% if property.address %}
-                                <p>{{ property.address }}</p>
-                            {% else %}
-                                <p>Street address has not been provided.</p>
-                            {% endif %}
-                        </div>
-                    </div>
-                </section>
-
-            </div>
-
-            <!-- AGENT CONTACT CARD -->
-            <aside class="details-contact-card">
-                <div class="contact-card-heading">
-                    <span class="details-eyebrow">NEED MORE INFORMATION?</span>
-                    <h2>Contact the agent</h2>
-                    <p>Get in touch to learn more about this listing.</p>
-                </div>
-
-                <div class="agent-profile">
-                    <div class="agent-avatar">
-                        {{ property.agent_name[0] | upper }}
-                    </div>
-
-                    <div class="agent-profile-info">
-                        <span>LISTING AGENT</span>
-                        <strong>{{ property.agent_name }}</strong>
-                        <small>Property agent</small>
+                <!-- ============================================================
+                     SECTION 2: PROPERTY DETAILS & SPECIFICATIONS
+                     ============================================================ -->
+                <div class="form-section-banner">
+                    <div class="section-step-num">02</div>
+                    <div class="section-heading-text">
+                        <h3>Property Details & Agent Allocation</h3>
+                        <p>Specify the architectural dimensions, room count, and assigned representative.</p>
                     </div>
                 </div>
 
-                <div class="agent-contact-detail">
-                    <span class="contact-detail-icon">☎</span>
-                    <div>
-                        <span>PHONE</span>
-                        <a href="tel:{{ property.agent_phone }}">
-                            {{ property.agent_phone }}
+                <!-- 4. SUPER AREA -->
+                <div class="add-field">
+                    <label for="area_sqft">
+                        <span>Super Built-up Area (Sq. Ft.) <span class="required-star">*</span></span>
+                    </label>
+                    <div class="input-control-wrap">
+                        <input
+                            type="number"
+                            id="area_sqft"
+                            name="area_sqft"
+                            min="0.01"
+                            step="0.01"
+                            placeholder="e.g. 1450"
+                            required
+                        >
+                    </div>
+                    <span class="field-helper">Total carpet or super built-up space in square feet.</span>
+                </div>
+
+                <!-- 5. NUMBER OF ROOMS -->
+                <div class="add-field">
+                    <label for="rooms">
+                        <span>Number of Rooms / Bedrooms <span class="required-star">*</span></span>
+                    </label>
+                    <div class="input-control-wrap">
+                        <input
+                            type="number"
+                            id="rooms"
+                            name="rooms"
+                            min="0"
+                            step="1"
+                            placeholder="e.g. 3"
+                            required
+                        >
+                    </div>
+                    <span class="field-helper">Total usable rooms or BHK room count.</span>
+                </div>
+
+                <!-- 6. ASSIGNED AGENT (FULL WIDTH ON TWO-COLUMN GRID OR SPAN) -->
+                <div class="add-field full-width">
+                    <label for="agent_id">
+                        <span>Assigned Licensed Agent <span class="required-star">*</span></span>
+                    </label>
+                    <div class="input-control-wrap">
+                        <select id="agent_id" name="agent_id" required>
+                            <option value="">Select an agent</option>
+                            {% for agent in agents %}
+                                <option value="{{ agent.agent_id }}">
+                                    {{ agent.name }} ({{ agent.phone }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <span class="field-helper">The verified point-of-contact responsible for handling buyer inquiries.</span>
+                </div>
+
+                <!-- ============================================================
+                     SECTION 3: LOCATION INFORMATION
+                     ============================================================ -->
+                <div class="form-section-banner">
+                    <div class="section-step-num">03</div>
+                    <div class="section-heading-text">
+                        <h3>Location Information</h3>
+                        <p>Provide verified geographical details so prospects can find the neighborhood.</p>
+                    </div>
+                </div>
+
+                <!-- 7. CITY -->
+                <div class="add-field">
+                    <label for="city">
+                        <span>City <span class="required-star">*</span></span>
+                        <span class="optional-tag">Max 80 chars</span>
+                    </label>
+                    <div class="input-control-wrap">
+                        <input
+                            type="text"
+                            id="city"
+                            name="city"
+                            placeholder="e.g. Bengaluru, Mumbai, Pune"
+                            maxlength="80"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <!-- 8. LOCALITY -->
+                <div class="add-field">
+                    <label for="locality">
+                        <span>Locality / Neighborhood <span class="required-star">*</span></span>
+                        <span class="optional-tag">Max 100 chars</span>
+                    </label>
+                    <div class="input-control-wrap">
+                        <input
+                            type="text"
+                            id="locality"
+                            name="locality"
+                            placeholder="e.g. Indiranagar, Bandra West"
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <!-- 9. STREET ADDRESS (FULL WIDTH TEXTAREA) -->
+                <div class="add-field full-width">
+                    <label for="address">
+                        <span>Street Address or Landmark</span>
+                        <span class="optional-tag">Optional · Max 255 chars</span>
+                    </label>
+                    <textarea
+                        id="address"
+                        name="address"
+                        placeholder="e.g. Flat 402, Sea View Apartments, Hill Road, Near Mehboob Studio"
+                        maxlength="255"
+                    ></textarea>
+                    <span class="field-helper">Precise address details for scheduling visits and property inspections.</span>
+                </div>
+
+                <!-- ============================================================
+                     SECTION 4: PRICING INFORMATION
+                     ============================================================ -->
+                <div class="form-section-banner">
+                    <div class="section-step-num">04</div>
+                    <div class="section-heading-text">
+                        <h3>Pricing Information</h3>
+                        <p>Define the total asking price or monthly rental amount.</p>
+                    </div>
+                </div>
+
+                <!-- 10. PRICE (FULL WIDTH HIGHLIGHT) -->
+                <div class="add-field full-width">
+                    <label for="price">
+                        <span>Price (₹ INR) <span class="required-star">*</span></span>
+                        <span class="optional-tag">Indian Rupees</span>
+                    </label>
+                    <div class="input-control-wrap">
+                        <input
+                            type="number"
+                            id="price"
+                            name="price"
+                            min="0"
+                            step="0.01"
+                            placeholder="e.g. 4500000 for sale or 35000 for rent"
+                            required
+                        >
+                    </div>
+                    <span class="field-helper">Enter total purchase value (e.g. 4500000) for Sale, or monthly rent (e.g. 35000) for Rent.</span>
+                </div>
+
+                <!-- ============================================================
+                     FORM ACTIONS
+                     ============================================================ -->
+                <div class="form-actions-bar">
+                    <div class="action-left-group">
+                        <a href="{{ url_for('home') }}" class="btn-cancel">
+                            <span>←</span>
+                            <span>Cancel & Return</span>
                         </a>
+                        <button type="reset" class="btn-reset">
+                            ↺ Clear Form
+                        </button>
                     </div>
+
+                    <button type="submit" class="btn-submit-publish">
+                        <span>Publish Property Listing</span>
+                        <span>→</span>
+                    </button>
                 </div>
 
-                {% if property.agent_email %}
-                <div class="agent-contact-detail">
-                    <span class="contact-detail-icon">✉</span>
-                    <div>
-                        <span>EMAIL</span>
-                        <a href="mailto:{{ property.agent_email }}">
-                            {{ property.agent_email }}
-                        </a>
-                    </div>
-                </div>
-                {% endif %}
+            </form>
 
-                <a class="details-contact-button"
-                   href="tel:{{ property.agent_phone }}">
-                    <span>☎</span> Contact agent
-                </a>
-
-                <p class="contact-card-note">
-                    Have a question? Contact the listing agent directly.
-                </p>
-            </aside>
-
-        </section>
-
-        <footer class="details-footer">
-            <a class="details-brand footer-brand" href="{{ url_for('home') }}">
-                estate<span>one</span><i>.</i>
-            </a>
-            <p>Find a place that feels like home.</p>
-        </footer>
+        </div>
 
     </main>
+
+    <!-- ========================================================================
+         FOOTER
+         ======================================================================== -->
+    <footer class="footer">
+        <a class="footer-brand" href="{{ url_for('home') }}">
+            <span>estate<span style="color: #27563f;">one</span>.</span>
+        </a>
+
+        <p>
+            Real Estate Property Listing & Management Platform
+        </p>
+
+        <span>
+            © 2026 EstateOne · Connecting buyers and agents across India.
+        </span>
+    </footer>
 
 </body>
 </html>
