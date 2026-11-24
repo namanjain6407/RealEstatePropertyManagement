@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Control Center | EstateOne Administration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Manrope:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <style>
+    /* ==========================================================================
+       ESTATEONE ADMIN CONTROL CENTER (Navy + Mint Design System)
+       ========================================================================== */
+
+    .admin-banner {
+      background: linear-gradient(145deg, #07151e 0%, #0e2433 100%);
+      color: #ffffff;
+      padding: 44px 0 50px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .admin-banner-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.68);
+      margin-bottom: 14px;
+    }
+
+    .breadcrumb a {
+      color: rgba(255, 255, 255, 0.68);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .breadcrumb a:hover {
+      color: var(--mint-green, #b7e4c7);
+    }
+
+    .admin-banner h1 {
+      color: #ffffff;
+      font-size: clamp(1.75rem, 3vw, 2.4rem);
+      font-weight: 800;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .admin-banner p {
+      color: rgba(255, 255, 255, 0.78);
+      max-width: 660px;
+      font-size: 0.98rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .status-pill-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      border-radius: var(--radius-md, 10px);
+      background-color: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(183, 228, 199, 0.28);
+    }
+
+    .status-dot-pulse {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #2ecc71;
+      box-shadow: 0 0 10px rgba(46, 204, 113, 0.6);
+      flex-shrink: 0;
+    }
+
+    .status-pill-label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .status-pill-box strong {
+      font-size: 0.88rem;
+      color: #ffffff;
+    }
+
+    /* Main Container */
+    .dashboard-container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 34px 20px 80px;
+    }
+
+    /* Role Guard Banner */
+    .admin-guard-banner {
+      background: #FFF4F2;
+      border: 1px solid #FADBD8;
+      border-radius: var(--radius-md, 10px);
+      padding: 28px;
+      margin: 30px auto;
+      text-align: center;
+      max-width: 600px;
+    }
+
+    .admin-guard-banner h2 {
+      color: #900C3F;
+      margin-bottom: 8px;
+      font-size: 1.25rem;
+    }
+
+    .admin-guard-banner p {
+      color: #555;
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+    }
+
+    /* Master Section Switcher Tabs */
+    .master-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+      border-bottom: 2px solid var(--border-color, #e1ece5);
+      padding-bottom: 16px;
+    }
+
+    .master-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 22px;
+      border: 1.5px solid var(--border-color, #e1ece5);
+      background: #ffffff;
+      border-radius: var(--radius-pill, 9999px);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--navy-primary, #0e2433);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .master-tab:hover {
+      border-color: var(--forest-green, #315e49);
+      background: rgba(183, 228, 199, 0.12);
+    }
+
+    .master-tab.active {
+      background: var(--navy-primary, #0e2433);
+      border-color: var(--navy-primary, #0e2433);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(14, 36, 51, 0.16);
+    }
+
+    .master-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: rgba(14, 36, 51, 0.08);
+      color: var(--navy-primary, #0e2433);
+      transition: all 0.2s;
+    }
+
+    .master-tab.active .master-badge {
+      background: #b7e4c7;
+      color: #0e2433;
+    }
+
+    /* Section Subheading & Toolbar */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .section-header h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--navy-primary, #0e2433);
+      margin: 0 0 4px;
+    }
+
+    .section-header p {
+      font-size: 0.88rem;
+      color: var(--text-muted, #587364);
+      margin: 0;
+    }
+
+    /* Inquiries Filter Bar */
+    .filter-tabs {
+      display: inline-flex;
+      background: #ffffff;
+      padding: 4px;
+      border-radius: var(--radius-pill, 9999px);
+      border: 1px solid var(--border-color, #e1ece5);
+      box-shadow: 0 2px 8px rgba(14, 36, 51, 0.04);
+      gap: 4px;
+    }
+
+    .filter-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-pill, 9999px);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-muted, #587364);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-tab:hover {
+      color: var(--navy-primary, #0e2433);
+      background: rgba(183, 228, 199, 0.15);
+    }
+
+    .filter-tab.active {
+      background: var(--navy-primary, #0e2433);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(14, 36, 51, 0.15);
+    }
+
+    .filter-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: rgba(14, 36, 51, 0.08);
+      color: var(--navy-primary, #0e2433);
+      transition: all 0.2s;
+    }
+
+    .filter-tab.active .filter-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    /* Grid for Cards */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Agent Application Card */
+    .agent-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color, #e1ece5);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 4px 18px rgba(14, 36, 51, 0.04);
+      transition: transform 0.2s, box-shadow 0.2s, opacity 0.3s;
+    }
+
+    .agent-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(14, 36, 51, 0.08);
+      border-color: #d1ded7;
+    }
+
+    .agent-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f0f5f2;
+    }
+
+    .status-badge-pending {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill, 9999px);
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: #FEF9E7;
+      color: #B7950B;
+      border: 1px solid #F9E79F;
+    }
+
+    .agent-date {
+      font-size: 0.8rem;
+      color: var(--text-muted, #587364);
+      font-weight: 500;
+    }
+
+    .agent-profile-row {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .agent-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #142b3b, #315e49);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .agent-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .agent-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--navy-primary, #0e2433);
+      margin: 0 0 4px;
+    }
+
+    .agent-agency-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--forest-green, #315e49);
+      background: rgba(49, 94, 73, 0.08);
+      border: 1px solid rgba(49, 94, 73, 0.2);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .contact-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: #3b5847;
+      margin-bottom: 3px;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .contact-line:hover {
+      text-decoration: underline;
+    }
+
+    .agent-meta-ids {
+      font-size: 0.72rem;
+      color: #8c9b93;
+      margin-top: 8px;
+      font-family: monospace;
+    }
+
+    /* Agent Action Buttons */
+    .agent-card-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid #f0f5f2;
+    }
+
+    .btn-approve {
+      flex: 1;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #142b3b;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-approve:hover {
+      background: var(--forest-green, #315e49);
+    }
+
+    .btn-reject {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1.5px solid #E74C3C;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #C0392B;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-reject:hover {
+      background: #FDEDEC;
+    }
+
+    .btn-approve:disabled, .btn-reject:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Platform Inquiry Card (Matching agent_inquiries.html) */
+    .inquiry-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color, #e1ece5);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 4px 18px rgba(14, 36, 51, 0.04);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .inquiry-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(14, 36, 51, 0.08);
+      border-color: #d1ded7;
+    }
+
+    .inquiry-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f0f5f2;
+    }
+
+    .inquiry-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill, 9999px);
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .inquiry-status-badge.new {
+      background: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #c8e6c9;
+    }
+
+    .inquiry-status-badge.contacted {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+
+    .inquiry-status-badge.closed {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    .inquiry-status-badge.updating {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .status-dot-sm {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .inquiry-property-box {
+      background: var(--bg-canvas, #fbfdfc);
+      border: 1px solid #ebf2ee;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .inquiry-prop-kicker {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #6a7b72;
+      margin-bottom: 4px;
+    }
+
+    .inquiry-prop-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--navy-primary, #0e2433);
+      margin: 0 0 8px;
+      line-height: 1.35;
+    }
+
+    .inquiry-prop-title a {
+      color: var(--navy-primary, #0e2433);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .inquiry-prop-title a:hover {
+      color: var(--forest-green, #315e49);
+      text-decoration: underline;
+    }
+
+    .inquiry-prop-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .prop-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #ffffff;
+      border: 1px solid #dce8e0;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #2c4436;
+    }
+
+    .prop-price-pill {
+      background: rgba(49, 94, 73, 0.08);
+      border: 1px solid rgba(49, 94, 73, 0.2);
+      color: var(--forest-green, #315e49);
+      font-weight: 800;
+    }
+
+    /* Assigned Agent Reference */
+    .inquiry-agent-reference {
+      font-size: 0.8rem;
+      color: var(--text-muted, #587364);
+      background: #ffffff;
+      border: 1px dashed #d1ded7;
+      padding: 6px 10px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Buyer Info Box */
+    .inquiry-buyer-box {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .buyer-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--navy-primary, #0e2433), #1e4a68);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .buyer-name {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--navy-primary, #0e2433);
+      margin: 0 0 3px;
+    }
+
+    .buyer-contact-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.82rem;
+    }
+
+    .buyer-contact-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #3b5847;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .buyer-contact-link:hover {
+      text-decoration: underline;
+    }
+
+    .buyer-contact-empty {
+      color: #8c9b93;
+      font-style: italic;
+    }
+
+    /* Message Box */
+    .inquiry-message-card {
+      background: #f7faf8;
+      border: 1px solid #e1ece5;
+      border-left: 3px solid var(--forest-green, #315e49);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .inquiry-message-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #6a7b72;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .inquiry-message-body {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: #142b3b;
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    /* Inquiry Card Footer Status Update */
+    .inquiry-card-actions {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid #f0f5f2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .workflow-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted, #587364);
+    }
+
+    .status-select-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 170px;
+    }
+
+    .inquiry-status-select {
+      width: 100%;
+      padding: 8px 30px 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1.5px solid var(--border-color, #e1ece5);
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: var(--navy-primary, #0e2433);
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e2433' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 14px;
+      transition: all 0.2s;
+    }
+
+    .inquiry-status-select:focus {
+      outline: none;
+      border-color: var(--forest-green, #315e49);
+      box-shadow: 0 0 0 3px rgba(49, 94, 73, 0.12);
+    }
+
+    .inquiry-status-select:disabled {
+      background-color: #f5f5f5;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    /* Loading Skeletons */
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .skeleton-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color, #e1ece5);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .skeleton-line {
+      height: 14px;
+      background: #eef3f0;
+      border-radius: 4px;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    /* State Cards */
+    .state-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color, #e1ece5);
+      border-radius: 16px;
+      padding: 60px 24px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(14, 36, 51, 0.04);
+      margin: 20px 0;
+    }
+
+    .state-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #f0f7f3;
+      color: var(--forest-green, #315e49);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 16px;
+    }
+
+    .state-card h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--navy-primary, #0e2433);
+      margin-bottom: 8px;
+    }
+
+    .state-card p {
+      color: var(--text-muted, #587364);
+      max-width: 480px;
+      margin: 0 auto 20px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .btn-retry {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      background: var(--navy-primary, #0e2433);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-pill, 9999px);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-retry:hover {
+      background: var(--forest-green, #315e49);
+    }
+
+    /* Rejection Confirmation Modal */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(14, 36, 51, 0.65);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 20px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 14px;
+      max-width: 460px;
+      width: 100%;
+      padding: 28px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+      animation: modalFadeIn 0.2s ease;
+    }
+
+    @keyframes modalFadeIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-box h3 {
+      font-size: 1.25rem;
+      color: #900C3F;
+      margin: 0 0 10px;
+      font-weight: 800;
+    }
+
+    .modal-box p {
+      font-size: 0.92rem;
+      color: #555;
+      line-height: 1.6;
+      margin: 0 0 24px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .btn-modal-cancel {
+      padding: 9px 18px;
+      border: 1px solid #d1ded7;
+      background: #ffffff;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-modal-confirm-reject {
+      padding: 9px 18px;
+      border: none;
+      background: #C0392B;
+      color: #ffffff;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Toast Notification */
+    .toast-notification {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 3000;
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(14, 36, 51, 0.16);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .toast-notification.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .toast-notification.success {
+      background: #0e2433;
+      color: #ffffff;
+      border: 1px solid rgba(183, 228, 199, 0.4);
+    }
+
+    .toast-notification.error {
+      background: #900C3F;
+      color: #ffffff;
+      border: 1px solid #FADBD8;
+    }
+  </style>
+</head>
+<body class="admin-dashboard-body">
+
+  <!-- =====================================================================
+       NAVIGATION BAR
+  ====================================================================== -->
+  <header class="navbar" id="top">
+    <div class="container navbar-inner">
+      <a href="{{ url_for('home') }}" class="brand" aria-label="EstateOne Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M3 10.5L12 3L21 10.5V20C21 20.5523 20.5523 21 20 21H14.5V14.5H9.5V21H4C3.44772 21 3 20.5523 3 20V10.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">Estate<span>One</span></span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        id="navToggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="navMenu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav-menu" id="navMenu" aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li>
+            <a href="{{ url_for('home') }}" class="nav-link">Explore Properties</a>
+          </li>
+          {% if session.get('role') == 'Agent' %}
+          <li>
+            <a href="{{ url_for('add_property') }}" class="nav-link">List Property</a>
+          </li>
+          <li>
+            <a href="{{ url_for('update_listing_price') }}" class="nav-link">Update Price</a>
+          </li>
+          <li>
+            <a href="{{ url_for('agent_inquiries') }}" class="nav-link">Inquiries</a>
+          </li>
+          {% endif %}
+          {% if session.get('role') == 'Admin' %}
+          <li>
+            <a href="{{ url_for('admin_dashboard') }}" class="nav-link active">Admin Portal</a>
+          </li>
+          {% endif %}
+        </ul>
+
+        <div class="nav-actions">
+          {% if session.get('user_id') %}
+            <div class="user-pill" title="Signed in user">
+              <span class="user-pill-dot"></span>
+              <span class="user-pill-name">{{ session.get('name', 'Admin') }}</span>
+              {% if session.get('role') %}
+                <span class="user-pill-role">{{ session.get('role') }}</span>
+              {% endif %}
+            </div>
+            <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm">
+              Logout
+            </a>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-ghost-light btn-sm">
+              Sign In
+            </a>
+          {% endif %}
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       PAGE BANNER
+  ====================================================================== -->
+  <section class="admin-banner">
+    <div class="container admin-banner-inner">
+      <div>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="{{ url_for('home') }}">Marketplace</a>
+          <span aria-hidden="true">/</span>
+          <span>System Administration</span>
+          <span aria-hidden="true">/</span>
+          <span>Control Center</span>
+        </nav>
+        <h1>EstateOne Administrative Control Center</h1>
+        <p>
+          Review pending agent accreditation requests and monitor marketplace-wide buyer inquiries.
+        </p>
+      </div>
+
+      <div class="status-pill-box">
+        <span class="status-dot-pulse"></span>
+        <div>
+          <span class="status-pill-label">Portal Access Scope</span>
+          <strong>System Administrator Only</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       MAIN DASHBOARD CONTAINER
+  ====================================================================== -->
+  <main class="dashboard-container">
+
+    {% if session.get('role') != 'Admin' %}
+      <div class="admin-guard-banner">
+        <h2>Administrator Access Restricted</h2>
+        <p>
+          You are signed in as <strong>{{ session.get('role', 'Visitor') }}</strong>. Administrative verification desk and platform management are restricted strictly to system administrators.
+        </p>
+        <div>
+          <a href="{{ url_for('home') }}" class="btn btn-navy">Return to Marketplace</a>
+        </div>
+      </div>
+    {% else %}
+
+      <!-- Master Switcher Tabs -->
+      <div class="master-switcher" role="tablist" aria-label="Admin Dashboard Sections">
+        <button
+          type="button"
+          class="master-tab active"
+          id="tabAgentsBtn"
+          role="tab"
+          aria-selected="true"
+          aria-controls="sectionAgents"
+        >
+          <span>🛡 Agent Verification Desk</span>
+          <span class="master-badge" id="badgePendingAgents">0</span>
+        </button>
+
+        <button
+          type="button"
+          class="master-tab"
+          id="tabInquiriesBtn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="sectionInquiries"
+        >
+          <span>✉ Platform Inquiries</span>
+          <span class="master-badge" id="badgeTotalInquiries">0</span>
+        </button>
+      </div>
+
+      <!-- =================================================================
+           SECTION A: AGENT VERIFICATION DESK
+      ================================================================== -->
+      <section id="sectionAgents" role="tabpanel" aria-labelledby="tabAgentsBtn">
+        <div class="section-header">
+          <div>
+            <h2>Pending Agent Applications</h2>
+            <p>Review credentials and verify accreditation requests. Approved agents immediately receive property listing rights.</p>
+          </div>
+          <button type="button" class="btn-retry" id="refreshAgentsBtn" style="padding: 8px 16px; font-size: 0.82rem;">
+            <span>⟳</span> Refresh Applications
+          </button>
+        </div>
+
+        <!-- Loading State: Agents -->
+        <div id="loadingAgentsState" class="dashboard-grid" aria-live="polite">
+          <div class="skeleton-card">
+            <div class="skeleton-line" style="width: 35%;"></div>
+            <div class="skeleton-line" style="width: 75%; height: 22px;"></div>
+            <div class="skeleton-line" style="width: 90%;"></div>
+            <div class="skeleton-line" style="width: 60%;"></div>
+          </div>
+          <div class="skeleton-card">
+            <div class="skeleton-line" style="width: 35%;"></div>
+            <div class="skeleton-line" style="width: 75%; height: 22px;"></div>
+            <div class="skeleton-line" style="width: 90%;"></div>
+            <div class="skeleton-line" style="width: 60%;"></div>
+          </div>
+        </div>
+
+        <!-- Error State: Agents -->
+        <div id="errorAgentsState" class="state-card" style="display: none;" role="alert">
+          <div class="state-icon">⚠</div>
+          <h3 id="errorAgentsTitle">Unable to Load Pending Applications</h3>
+          <p id="errorAgentsMessage">Failed to retrieve agent verification queue.</p>
+          <button type="button" class="btn-retry" id="retryAgentsBtn">
+            <span>⟳</span> Try Again
+          </button>
+        </div>
+
+        <!-- Empty State: Agents -->
+        <div id="emptyAgentsState" class="state-card" style="display: none;">
+          <div class="state-icon">✓</div>
+          <h3>All agent applications have been processed. No pending approvals.</h3>
+          <p>New agent registration submissions will appear here for administrative verification.</p>
+        </div>
+
+        <!-- Agents Grid -->
+        <div id="agentsGrid" class="dashboard-grid" style="display: none;">
+          <!-- Dynamically populated via JavaScript using safe DOM methods -->
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SECTION B: PLATFORM INQUIRIES
+      ================================================================== -->
+      <section id="sectionInquiries" style="display: none;" role="tabpanel" aria-labelledby="tabInquiriesBtn">
+        <div class="section-header">
+          <div>
+            <h2>Marketplace Inquiries</h2>
+            <p>Comprehensive oversight of buyer inquiries across all listed properties and advisors.</p>
+          </div>
+          <button type="button" class="btn-retry" id="refreshInquiriesBtn" style="padding: 8px 16px; font-size: 0.82rem;">
+            <span>⟳</span> Refresh Inquiries
+          </button>
+        </div>
+
+        <!-- Inquiries Filter Bar -->
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #e1ece5;">
+          <div class="filter-tabs" role="tablist" aria-label="Filter inquiries by status">
+            <button type="button" class="filter-tab active" data-filter="All" id="filterTabAll">
+              <span>All</span>
+              <span class="filter-count" id="countAll">0</span>
+            </button>
+            <button type="button" class="filter-tab" data-filter="New" id="filterTabNew">
+              <span>New</span>
+              <span class="filter-count" id="countNew">0</span>
+            </button>
+            <button type="button" class="filter-tab" data-filter="Contacted" id="filterTabContacted">
+              <span>Contacted</span>
+              <span class="filter-count" id="countContacted">0</span>
+            </button>
+            <button type="button" class="filter-tab" data-filter="Closed" id="filterTabClosed">
+              <span>Closed</span>
+              <span class="filter-count" id="countClosed">0</span>
+            </button>
+          </div>
+
+          <div style="font-size: 0.88rem; color: #587364; font-weight: 600;">
+            Showing <strong id="showingInquiriesCount">0</strong> inquiries
+          </div>
+        </div>
+
+        <!-- Loading State: Inquiries -->
+        <div id="loadingInquiriesState" class="dashboard-grid" aria-live="polite">
+          <div class="skeleton-card">
+            <div class="skeleton-line" style="width: 30%;"></div>
+            <div class="skeleton-line" style="width: 70%; height: 20px;"></div>
+            <div class="skeleton-line" style="width: 90%;"></div>
+            <div class="skeleton-line" style="width: 50%;"></div>
+          </div>
+          <div class="skeleton-card">
+            <div class="skeleton-line" style="width: 30%;"></div>
+            <div class="skeleton-line" style="width: 70%; height: 20px;"></div>
+            <div class="skeleton-line" style="width: 90%;"></div>
+            <div class="skeleton-line" style="width: 50%;"></div>
+          </div>
+        </div>
+
+        <!-- Error State: Inquiries -->
+        <div id="errorInquiriesState" class="state-card" style="display: none;" role="alert">
+          <div class="state-icon">⚠</div>
+          <h3 id="errorInquiriesTitle">Unable to Load Inquiries</h3>
+          <p id="errorInquiriesMessage">Failed to retrieve platform inquiries.</p>
+          <button type="button" class="btn-retry" id="retryInquiriesBtn">
+            <span>⟳</span> Try Again
+          </button>
+        </div>
+
+        <!-- Empty State: Zero Platform Inquiries -->
+        <div id="emptyAllInquiriesState" class="state-card" style="display: none;">
+          <div class="state-icon">✉</div>
+          <h3>No inquiries submitted on the platform yet</h3>
+          <p>When buyers submit property inquiries across the marketplace, they will be tracked here.</p>
+        </div>
+
+        <!-- Empty State: Zero Matching Filter Inquiries -->
+        <div id="emptyFilterInquiriesState" class="state-card" style="display: none;">
+          <div class="state-icon">🔍</div>
+          <h3>No matching inquiries</h3>
+          <p id="emptyFilterInquiriesMsg">No inquiries match the selected filter.</p>
+          <button type="button" class="btn-retry" id="clearInquiryFilterBtn">
+            View All Inquiries
+          </button>
+        </div>
+
+        <!-- Inquiries Grid -->
+        <div id="inquiriesGrid" class="dashboard-grid" style="display: none;">
+          <!-- Dynamically populated via JavaScript using safe DOM methods -->
+        </div>
+      </section>
+
+    {% endif %}
+
+  </main>
+
+  <!-- =====================================================================
+       AGENT REJECTION CONFIRMATION MODAL
+  ====================================================================== -->
+  <div id="rejectModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalRejectTitle">
+    <div class="modal-box">
+      <h3 id="modalRejectTitle">Confirm Agent Rejection</h3>
+      <p>
+        Are you sure you want to reject the application for <strong id="rejectModalAgentName">this agent</strong>?
+        This action will reject their profile and deactivate their linked account.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-cancel" id="btnCancelReject">Cancel</button>
+        <button type="button" class="btn-modal-confirm-reject" id="btnConfirmReject">Confirm Rejection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TOAST FEEDBACK NOTIFICATION
+  ====================================================================== -->
+  <div id="toastNotification" class="toast-notification" role="status" aria-live="polite">
+    <span id="toastIcon">✓</span>
+    <span id="toastMessage">Action completed successfully.</span>
+  </div>
+
+  <!-- =====================================================================
+       FOOTER
+  ====================================================================== -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-text">Estate<span>One</span></span>
+        <p>Premium real estate intelligence, listings, and advisor verification across India.</p>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 EstateOne. All rights reserved. System Administration Portal.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       JAVASCRIPT MODULE INTEGRATION
+  ====================================================================== -->
+  <script type="module">
+    import { getPendingAgents, approveAgent, rejectAgent } from "{{ url_for('static', filename='js/admin.js') }}";
+    import { getAdminInquiries, updateInquiryStatus } from "{{ url_for('static', filename='js/inquiries.js') }}";
+
+    // Application State
+    let pendingAgentsList = [];
+    let allInquiriesList = [];
+    let currentInquiryFilter = "All";
+    let pendingAgentToReject = null;
+
+    // Master Switcher Elements
+    const tabAgentsBtn = document.getElementById("tabAgentsBtn");
+    const tabInquiriesBtn = document.getElementById("tabInquiriesBtn");
+    const sectionAgents = document.getElementById("sectionAgents");
+    const sectionInquiries = document.getElementById("sectionInquiries");
+    const badgePendingAgents = document.getElementById("badgePendingAgents");
+    const badgeTotalInquiries = document.getElementById("badgeTotalInquiries");
+
+    // Agent Verification Elements
+    const loadingAgentsState = document.getElementById("loadingAgentsState");
+    const errorAgentsState = document.getElementById("errorAgentsState");
+    const errorAgentsTitle = document.getElementById("errorAgentsTitle");
+    const errorAgentsMessage = document.getElementById("errorAgentsMessage");
+    const retryAgentsBtn = document.getElementById("retryAgentsBtn");
+    const emptyAgentsState = document.getElementById("emptyAgentsState");
+    const agentsGrid = document.getElementById("agentsGrid");
+    const refreshAgentsBtn = document.getElementById("refreshAgentsBtn");
+
+    // Modal Elements
+    const rejectModal = document.getElementById("rejectModal");
+    const rejectModalAgentName = document.getElementById("rejectModalAgentName");
+    const btnCancelReject = document.getElementById("btnCancelReject");
+    const btnConfirmReject = document.getElementById("btnConfirmReject");
+
+    // Inquiries Elements
+    const loadingInquiriesState = document.getElementById("loadingInquiriesState");
+    const errorInquiriesState = document.getElementById("errorInquiriesState");
+    const errorInquiriesTitle = document.getElementById("errorInquiriesTitle");
+    const errorInquiriesMessage = document.getElementById("errorInquiriesMessage");
+    const retryInquiriesBtn = document.getElementById("retryInquiriesBtn");
+    const emptyAllInquiriesState = document.getElementById("emptyAllInquiriesState");
+    const emptyFilterInquiriesState = document.getElementById("emptyFilterInquiriesState");
+    const emptyFilterInquiriesMsg = document.getElementById("emptyFilterInquiriesMsg");
+    const clearInquiryFilterBtn = document.getElementById("clearInquiryFilterBtn");
+    const inquiriesGrid = document.getElementById("inquiriesGrid");
+    const showingInquiriesCount = document.getElementById("showingInquiriesCount");
+    const refreshInquiriesBtn = document.getElementById("refreshInquiriesBtn");
+
+    const countAll = document.getElementById("countAll");
+    const countNew = document.getElementById("countNew");
+    const countContacted = document.getElementById("countContacted");
+    const countClosed = document.getElementById("countClosed");
+    const filterTabs = document.querySelectorAll(".filter-tab");
+
+    // Toast Notification
+    const toastNotification = document.getElementById("toastNotification");
+    const toastIcon = document.getElementById("toastIcon");
+    const toastMessage = document.getElementById("toastMessage");
+    let toastTimeout = null;
+
+    function showToast(message, type = "success") {
+      if (!toastNotification || !toastMessage) return;
+      if (toastTimeout) clearTimeout(toastTimeout);
+
+      toastNotification.className = `toast-notification ${type} show`;
+      if (toastIcon) {
+        toastIcon.textContent = type === "success" ? "✓" : "⚠";
+      }
+      toastMessage.textContent = message;
+
+      toastTimeout = setTimeout(() => {
+        toastNotification.classList.remove("show");
+      }, 4000);
+    }
+
+    // Currency Formatter
+    function formatPrice(val, listingType) {
+      const num = Number(val);
+      if (isNaN(num) || num <= 0) return "Price on Request";
+      const formatted = "₹" + num.toLocaleString("en-IN", { maximumFractionDigits: 0 });
+      if (listingType && String(listingType).toLowerCase() === "rent") {
+        return formatted + " / mo";
+      }
+      return formatted;
+    }
+
+    // Clean Date Formatter
+    function formatDate(isoStr) {
+      if (!isoStr) return "Recent";
+      try {
+        const raw = String(isoStr).trim();
+        // If timestamp lacks a timezone suffix (Z or +/-HH:MM after date part), treat as UTC
+        const hasTz = /Z$/i.test(raw) || /[+-]\d{2}(?::?\d{2})?$/.test(raw.slice(10));
+        const dateStr = hasTz ? raw : raw + "Z";
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return String(isoStr);
+        return d.toLocaleDateString("en-IN", {
+          timeZone: "Asia/Kolkata",
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      } catch {
+        return String(isoStr);
+      }
+    }
+
+    // Switch Master Tabs
+    function setMasterTab(tabName) {
+      if (tabName === "agents") {
+        tabAgentsBtn.classList.add("active");
+        tabAgentsBtn.setAttribute("aria-selected", "true");
+        tabInquiriesBtn.classList.remove("active");
+        tabInquiriesBtn.setAttribute("aria-selected", "false");
+        sectionAgents.style.display = "block";
+        sectionInquiries.style.display = "none";
+      } else {
+        tabInquiriesBtn.classList.add("active");
+        tabInquiriesBtn.setAttribute("aria-selected", "true");
+        tabAgentsBtn.classList.remove("active");
+        tabAgentsBtn.setAttribute("aria-selected", "false");
+        sectionInquiries.style.display = "block";
+        sectionAgents.style.display = "none";
+      }
+    }
+
+    if (tabAgentsBtn) tabAgentsBtn.addEventListener("click", () => setMasterTab("agents"));
+    if (tabInquiriesBtn) tabInquiriesBtn.addEventListener("click", () => setMasterTab("inquiries"));
+
+    // =========================================================================
+    // SECTION A: AGENT VERIFICATION LOGIC
+    // =========================================================================
+
+    function createAgentCard(agent) {
+      const card = document.createElement("article");
+      card.className = "agent-card";
+      card.dataset.id = agent.agent_id;
+
+      // Card Header
+      const header = document.createElement("div");
+      header.className = "agent-card-top";
+
+      const badge = document.createElement("span");
+      badge.className = "status-badge-pending";
+      badge.textContent = "● " + (agent.approval_status || "Pending");
+
+      const dateEl = document.createElement("time");
+      dateEl.className = "agent-date";
+      dateEl.textContent = formatDate(agent.created_at);
+
+      header.appendChild(badge);
+      header.appendChild(dateEl);
+      card.appendChild(header);
+
+      // Profile Row
+      const profileRow = document.createElement("div");
+      profileRow.className = "agent-profile-row";
+
+      const avatar = document.createElement("div");
+      avatar.className = "agent-avatar";
+      const name = agent.name || "Agent Candidate";
+      avatar.textContent = name.charAt(0).toUpperCase();
+      profileRow.appendChild(avatar);
+
+      const info = document.createElement("div");
+      info.className = "agent-info";
+
+      const nameEl = document.createElement("h3");
+      nameEl.className = "agent-name";
+      nameEl.textContent = name;
+      info.appendChild(nameEl);
+
+      const agency = document.createElement("span");
+      agency.className = "agent-agency-badge";
+      agency.textContent = agent.agency_name ? agent.agency_name : "Independent Real Estate Advisor";
+      info.appendChild(agency);
+
+      // Email link
+      if (agent.email && agent.email !== "N/A") {
+        const emailLink = document.createElement("a");
+        emailLink.className = "contact-line";
+        emailLink.href = `mailto:${encodeURIComponent(agent.email)}`;
+        emailLink.textContent = "✉ " + agent.email;
+        info.appendChild(emailLink);
+      }
+
+      // Phone link
+      if (agent.phone && agent.phone.trim()) {
+        const phoneLink = document.createElement("a");
+        phoneLink.className = "contact-line";
+        phoneLink.href = `tel:${encodeURIComponent(agent.phone.trim())}`;
+        phoneLink.textContent = "📞 " + agent.phone.trim();
+        info.appendChild(phoneLink);
+      } else {
+        const phoneEmpty = document.createElement("span");
+        phoneEmpty.className = "contact-line";
+        phoneEmpty.style.color = "#8c9b93";
+        phoneEmpty.style.fontStyle = "italic";
+        phoneEmpty.textContent = "📞 Phone: Not provided";
+        info.appendChild(phoneEmpty);
+      }
+
+      // Metadata IDs
+      const metaIds = document.createElement("div");
+      metaIds.className = "agent-meta-ids";
+      metaIds.textContent = `ID: ${agent.agent_id}`;
+      info.appendChild(metaIds);
+
+      profileRow.appendChild(info);
+      card.appendChild(profileRow);
+
+      // Action Footer
+      const actions = document.createElement("div");
+      actions.className = "agent-card-actions";
+
+      const btnApprove = document.createElement("button");
+      btnApprove.type = "button";
+      btnApprove.className = "btn-approve";
+      btnApprove.innerHTML = "<span>✓</span> Approve Agent";
+
+      const btnReject = document.createElement("button");
+      btnReject.type = "button";
+      btnReject.className = "btn-reject";
+      btnReject.innerHTML = "<span>✕</span> Reject Agent";
+
+      // Approve Handler
+      btnApprove.addEventListener("click", async () => {
+        btnApprove.disabled = true;
+        btnReject.disabled = true;
+        btnApprove.textContent = "Approving...";
+
+        try {
+          const result = await approveAgent(agent.agent_id);
+          if (result && result.success) {
+            showToast(`Agent ${name} approved successfully.`, "success");
+            removeAgentCard(agent.agent_id, card);
+          } else {
+            throw new Error((result && result.message) || "Approval failed.");
+          }
+        } catch (err) {
+          console.error("Error approving agent:", err);
+          showToast(err.message || "Failed to approve agent application.", "error");
+          btnApprove.disabled = false;
+          btnReject.disabled = false;
+          btnApprove.innerHTML = "<span>✓</span> Approve Agent";
+        }
+      });
+
+      // Reject Handler (triggers confirmation modal)
+      btnReject.addEventListener("click", () => {
+        pendingAgentToReject = { id: agent.agent_id, name, card, btnApprove, btnReject };
+        if (rejectModalAgentName) rejectModalAgentName.textContent = name;
+        if (rejectModal) rejectModal.classList.add("show");
+      });
+
+      actions.appendChild(btnApprove);
+      actions.appendChild(btnReject);
+      card.appendChild(actions);
+
+      return card;
+    }
+
+    function removeAgentCard(agentId, cardEl) {
+      cardEl.style.transition = "all 0.3s ease";
+      cardEl.style.transform = "scale(0.9) translateY(-10px)";
+      cardEl.style.opacity = "0";
+
+      setTimeout(() => {
+        cardEl.remove();
+        pendingAgentsList = pendingAgentsList.filter(a => a.agent_id !== agentId);
+        updateAgentCounts();
+
+        if (pendingAgentsList.length === 0) {
+          if (agentsGrid) agentsGrid.style.display = "none";
+          if (emptyAgentsState) emptyAgentsState.style.display = "block";
+        }
+      }, 300);
+    }
+
+    function updateAgentCounts() {
+      const count = pendingAgentsList.length;
+      if (badgePendingAgents) badgePendingAgents.textContent = count;
+    }
+
+    function renderAgents(agents) {
+      if (!agentsGrid) return;
+      agentsGrid.innerHTML = "";
+
+      if (!agents || agents.length === 0) {
+        agentsGrid.style.display = "none";
+        if (emptyAgentsState) emptyAgentsState.style.display = "block";
+        return;
+      }
+
+      if (emptyAgentsState) emptyAgentsState.style.display = "none";
+      agentsGrid.style.display = "grid";
+
+      agents.forEach(agent => {
+        const card = createAgentCard(agent);
+        agentsGrid.appendChild(card);
+      });
+    }
+
+    async function fetchAgents() {
+      if (loadingAgentsState) loadingAgentsState.style.display = "grid";
+      if (errorAgentsState) errorAgentsState.style.display = "none";
+      if (emptyAgentsState) emptyAgentsState.style.display = "none";
+      if (agentsGrid) agentsGrid.style.display = "none";
+
+      try {
+        const response = await getPendingAgents();
+        if (response && response.success) {
+          pendingAgentsList = response.agents || [];
+          if (loadingAgentsState) loadingAgentsState.style.display = "none";
+          updateAgentCounts();
+          renderAgents(pendingAgentsList);
+        } else {
+          throw new Error((response && response.message) || "Failed to retrieve pending agents.");
+        }
+      } catch (err) {
+        console.error("Error fetching pending agents:", err);
+        if (loadingAgentsState) loadingAgentsState.style.display = "none";
+        if (errorAgentsTitle) errorAgentsTitle.textContent = "Unable to Load Applications";
+        if (errorAgentsMessage) errorAgentsMessage.textContent = err.message || "Failed to communicate with administration service.";
+        if (errorAgentsState) errorAgentsState.style.display = "block";
+      }
+    }
+
+    // Modal Confirmation Handlers
+    if (btnCancelReject) {
+      btnCancelReject.addEventListener("click", () => {
+        if (rejectModal) rejectModal.classList.remove("show");
+        pendingAgentToReject = null;
+      });
+    }
+
+    if (btnConfirmReject) {
+      btnConfirmReject.addEventListener("click", async () => {
+        if (!pendingAgentToReject) return;
+        const { id, name, card, btnApprove, btnReject } = pendingAgentToReject;
+
+        btnConfirmReject.disabled = true;
+        btnConfirmReject.textContent = "Rejecting...";
+        if (btnApprove) btnApprove.disabled = true;
+        if (btnReject) btnReject.disabled = true;
+
+        try {
+          const result = await rejectAgent(id);
+          if (result && result.success) {
+            showToast(`Agent application for ${name} rejected.`, "success");
+            if (rejectModal) rejectModal.classList.remove("show");
+            removeAgentCard(id, card);
+          } else {
+            throw new Error((result && result.message) || "Rejection failed.");
+          }
+        } catch (err) {
+          console.error("Error rejecting agent:", err);
+          showToast(err.message || "Failed to reject agent application.", "error");
+          if (btnApprove) btnApprove.disabled = false;
+          if (btnReject) btnReject.disabled = false;
+        } finally {
+          btnConfirmReject.disabled = false;
+          btnConfirmReject.textContent = "Confirm Rejection";
+          if (rejectModal) rejectModal.classList.remove("show");
+          pendingAgentToReject = null;
+        }
+      });
+    }
+
+    if (retryAgentsBtn) retryAgentsBtn.addEventListener("click", fetchAgents);
+    if (refreshAgentsBtn) refreshAgentsBtn.addEventListener("click", fetchAgents);
+
+    // =========================================================================
+    // SECTION B: PLATFORM INQUIRIES LOGIC
+    // =========================================================================
+
+    function updateInquiryFilterCounts() {
+      const counts = {
+        All: allInquiriesList.length,
+        New: 0,
+        Contacted: 0,
+        Closed: 0
+      };
+
+      for (const item of allInquiriesList) {
+        if (item.status === "New") counts.New++;
+        else if (item.status === "Contacted") counts.Contacted++;
+        else if (item.status === "Closed") counts.Closed++;
+      }
+
+      if (countAll) countAll.textContent = counts.All;
+      if (countNew) countNew.textContent = counts.New;
+      if (countContacted) countContacted.textContent = counts.Contacted;
+      if (countClosed) countClosed.textContent = counts.Closed;
+      if (badgeTotalInquiries) badgeTotalInquiries.textContent = counts.All;
+    }
+
+    function updateInquiryBadge(badgeEl, status) {
+      if (!badgeEl) return;
+      badgeEl.className = `inquiry-status-badge ${String(status).toLowerCase()}`;
+      badgeEl.textContent = "";
+
+      const dot = document.createElement("span");
+      dot.className = "status-dot-sm";
+      dot.setAttribute("aria-hidden", "true");
+
+      const label = document.createElement("span");
+      label.textContent = status;
+
+      badgeEl.appendChild(dot);
+      badgeEl.appendChild(label);
+    }
+
+    function createPlatformInquiryCard(inquiry) {
+      const card = document.createElement("article");
+      card.className = "inquiry-card";
+      card.dataset.id = inquiry.inquiry_id;
+
+      // Header: Status Badge + Date
+      const header = document.createElement("div");
+      header.className = "inquiry-card-header";
+
+      const badge = document.createElement("span");
+      updateInquiryBadge(badge, inquiry.status || "New");
+
+      const dateEl = document.createElement("time");
+      dateEl.className = "agent-date";
+      dateEl.textContent = formatDate(inquiry.created_at);
+
+      header.appendChild(badge);
+      header.appendChild(dateEl);
+      card.appendChild(header);
+
+      // Property Information Box
+      const propBox = document.createElement("div");
+      propBox.className = "inquiry-property-box";
+
+      const propKicker = document.createElement("div");
+      propKicker.className = "inquiry-prop-kicker";
+      propKicker.textContent = "Target Property Listing";
+      propBox.appendChild(propKicker);
+
+      const propTitle = document.createElement("h4");
+      propTitle.className = "inquiry-prop-title";
+
+      const prop = inquiry.property;
+      if (prop && prop.title) {
+        if (inquiry.property_id) {
+          const propLink = document.createElement("a");
+          propLink.href = `/property/${encodeURIComponent(inquiry.property_id)}`;
+          propLink.textContent = prop.title;
+          propTitle.appendChild(propLink);
+        } else {
+          propTitle.textContent = prop.title;
+        }
+      } else {
+        propTitle.textContent = "Property details unavailable or archived";
+        propTitle.style.color = "#8c9b93";
+        propTitle.style.fontWeight = "600";
+      }
+      propBox.appendChild(propTitle);
+
+      const pillsRow = document.createElement("div");
+      pillsRow.className = "inquiry-prop-pills";
+
+      if (prop) {
+        if (prop.property_type) {
+          const typePill = document.createElement("span");
+          typePill.className = "prop-meta-pill";
+          typePill.textContent = prop.property_type;
+          pillsRow.appendChild(typePill);
+        }
+
+        if (prop.listing_type) {
+          const listTypePill = document.createElement("span");
+          listTypePill.className = "prop-meta-pill";
+          listTypePill.textContent = prop.listing_type;
+          pillsRow.appendChild(listTypePill);
+        }
+
+        if (prop.price !== undefined && prop.price !== null) {
+          const pricePill = document.createElement("span");
+          pricePill.className = "prop-meta-pill prop-price-pill";
+          pricePill.textContent = formatPrice(prop.price, prop.listing_type);
+          pillsRow.appendChild(pricePill);
+        }
+
+        if (prop.status) {
+          const statusPill = document.createElement("span");
+          statusPill.className = "prop-meta-pill";
+          statusPill.style.background = prop.status === "Available" ? "rgba(183, 228, 199, 0.3)" : "#f1f5f9";
+          statusPill.textContent = prop.status;
+          pillsRow.appendChild(statusPill);
+        }
+      }
+      propBox.appendChild(pillsRow);
+      card.appendChild(propBox);
+
+      // Listing Agent Reference (Adhering to strict Agent Data Correction)
+      const agentRef = document.createElement("div");
+      agentRef.className = "inquiry-agent-reference";
+
+      const agentIcon = document.createElement("span");
+      agentIcon.textContent = "👤";
+      agentRef.appendChild(agentIcon);
+
+      const agentText = document.createElement("span");
+      // Check whether agent details are genuinely available in the response
+      if (inquiry.agent && (inquiry.agent.name || inquiry.agent.agency_name)) {
+        agentText.textContent = `Listing Advisor: ${inquiry.agent.name || inquiry.agent.agency_name}`;
+      } else if (inquiry.agent_id) {
+        // Display Agent information unavailable without fabricating names or phone numbers
+        agentText.textContent = `Listing Advisor: Agent information unavailable (ID: ${inquiry.agent_id})`;
+      } else {
+        agentText.textContent = "Listing Advisor: Agent information unavailable";
+      }
+      agentRef.appendChild(agentText);
+      card.appendChild(agentRef);
+
+      // Buyer Information Box
+      const buyerBox = document.createElement("div");
+      buyerBox.className = "inquiry-buyer-box";
+
+      const avatar = document.createElement("div");
+      avatar.className = "buyer-avatar";
+      const buyerName = inquiry.buyer && inquiry.buyer.name ? inquiry.buyer.name : "Prospective Buyer";
+      avatar.textContent = buyerName.charAt(0).toUpperCase();
+      buyerBox.appendChild(avatar);
+
+      const buyerText = document.createElement("div");
+      buyerText.className = "buyer-info-text";
+
+      const nameEl = document.createElement("div");
+      nameEl.className = "buyer-name";
+      nameEl.textContent = buyerName;
+      buyerText.appendChild(nameEl);
+
+      const contactCol = document.createElement("div");
+      contactCol.className = "buyer-contact-row";
+
+      // Buyer Email
+      if (inquiry.buyer && inquiry.buyer.email) {
+        const emailLink = document.createElement("a");
+        emailLink.className = "buyer-contact-link";
+        emailLink.href = `mailto:${encodeURIComponent(inquiry.buyer.email)}`;
+        emailLink.textContent = "✉ " + inquiry.buyer.email;
+        contactCol.appendChild(emailLink);
+      }
+
+      // Buyer Phone
+      if (inquiry.phone && inquiry.phone.trim()) {
+        const phoneLink = document.createElement("a");
+        phoneLink.className = "buyer-contact-link";
+        phoneLink.href = `tel:${encodeURIComponent(inquiry.phone.trim())}`;
+        phoneLink.textContent = "📞 " + inquiry.phone.trim();
+        contactCol.appendChild(phoneLink);
+      } else {
+        const phoneEmpty = document.createElement("span");
+        phoneEmpty.className = "buyer-contact-empty";
+        phoneEmpty.textContent = "📞 Phone: Not provided";
+        contactCol.appendChild(phoneEmpty);
+      }
+
+      buyerText.appendChild(contactCol);
+      buyerBox.appendChild(buyerText);
+      card.appendChild(buyerBox);
+
+      // Message Box
+      const messageCard = document.createElement("div");
+      messageCard.className = "inquiry-message-card";
+
+      const msgLabel = document.createElement("span");
+      msgLabel.className = "inquiry-message-label";
+      msgLabel.textContent = "Buyer Inquiry Message";
+      messageCard.appendChild(msgLabel);
+
+      const msgBody = document.createElement("p");
+      msgBody.className = "inquiry-message-body";
+      msgBody.textContent = inquiry.message || "(No message content provided)";
+      messageCard.appendChild(msgBody);
+      card.appendChild(messageCard);
+
+      // Status Workflow Control Footer
+      const actions = document.createElement("div");
+      actions.className = "inquiry-card-actions";
+
+      const actionLabel = document.createElement("label");
+      actionLabel.className = "workflow-label";
+      actionLabel.textContent = "Update Status:";
+      actionLabel.setAttribute("for", `statusSelect_${inquiry.inquiry_id}`);
+      actions.appendChild(actionLabel);
+
+      const selectWrap = document.createElement("div");
+      selectWrap.className = "status-select-wrap";
+
+      const select = document.createElement("select");
+      select.id = `statusSelect_${inquiry.inquiry_id}`;
+      select.className = "inquiry-status-select";
+      select.dataset.currentStatus = inquiry.status || "New";
+
+      ["New", "Contacted", "Closed"].forEach(st => {
+        const opt = document.createElement("option");
+        opt.value = st;
+        opt.textContent = st;
+        if (st === inquiry.status) {
+          opt.selected = true;
+        }
+        select.appendChild(opt);
+      });
+
+      // Update Inquiry Status Listener
+      select.addEventListener("change", async function () {
+        const newStatus = this.value;
+        const prevStatus = this.dataset.currentStatus;
+        if (newStatus === prevStatus) return;
+
+        select.disabled = true;
+        badge.className = "inquiry-status-badge updating";
+        badge.textContent = "Updating...";
+
+        try {
+          const result = await updateInquiryStatus(inquiry.inquiry_id, newStatus);
+          if (result && result.success) {
+            inquiry.status = newStatus;
+            select.dataset.currentStatus = newStatus;
+            updateInquiryBadge(badge, newStatus);
+
+            // Recalculate all 4 counts from complete list!
+            updateInquiryFilterCounts();
+            showToast(`Inquiry marked as ${newStatus}.`, "success");
+
+            if (currentInquiryFilter !== "All" && currentInquiryFilter !== newStatus) {
+              card.style.transition = "opacity 0.25s, transform 0.25s";
+              card.style.opacity = "0";
+              card.style.transform = "scale(0.96)";
+              setTimeout(() => {
+                applyInquiryFilter(currentInquiryFilter);
+              }, 250);
+            }
+          } else {
+            throw new Error((result && result.message) || "Status update failed.");
+          }
+        } catch (err) {
+          console.error("Error updating inquiry status:", err);
+          select.value = prevStatus;
+          updateInquiryBadge(badge, prevStatus);
+          showToast(err.message || "Failed to update inquiry status.", "error");
+        } finally {
+          select.disabled = false;
+        }
+      });
+
+      selectWrap.appendChild(select);
+      actions.appendChild(selectWrap);
+      card.appendChild(actions);
+
+      return card;
+    }
+
+    function renderPlatformInquiries(items) {
+      if (!inquiriesGrid) return;
+      inquiriesGrid.innerHTML = "";
+
+      if (showingInquiriesCount) {
+        showingInquiriesCount.textContent = items.length;
+      }
+
+      if (allInquiriesList.length === 0) {
+        inquiriesGrid.style.display = "none";
+        if (emptyAllInquiriesState) emptyAllInquiriesState.style.display = "block";
+        if (emptyFilterInquiriesState) emptyFilterInquiriesState.style.display = "none";
+        return;
+      }
+
+      if (items.length === 0) {
+        inquiriesGrid.style.display = "none";
+        if (emptyAllInquiriesState) emptyAllInquiriesState.style.display = "none";
+        if (emptyFilterInquiriesState) {
+          emptyFilterInquiriesState.style.display = "block";
+          if (emptyFilterInquiriesMsg) {
+            emptyFilterInquiriesMsg.textContent = `No inquiries currently have the status '${currentInquiryFilter}'.`;
+          }
+        }
+        return;
+      }
+
+      if (emptyAllInquiriesState) emptyAllInquiriesState.style.display = "none";
+      if (emptyFilterInquiriesState) emptyFilterInquiriesState.style.display = "none";
+      inquiriesGrid.style.display = "grid";
+
+      items.forEach(inquiry => {
+        const card = createPlatformInquiryCard(inquiry);
+        inquiriesGrid.appendChild(card);
+      });
+    }
+
+    function applyInquiryFilter(filterName) {
+      currentInquiryFilter = filterName;
+
+      filterTabs.forEach(tab => {
+        const isMatch = tab.dataset.filter === filterName;
+        tab.classList.toggle("active", isMatch);
+        tab.setAttribute("aria-selected", isMatch ? "true" : "false");
+      });
+
+      const filtered = currentInquiryFilter === "All"
+        ? allInquiriesList
+        : allInquiriesList.filter(i => i.status === currentInquiryFilter);
+
+      renderPlatformInquiries(filtered);
+    }
+
+    async function fetchPlatformInquiries() {
+      if (loadingInquiriesState) loadingInquiriesState.style.display = "grid";
+      if (errorInquiriesState) errorInquiriesState.style.display = "none";
+      if (inquiriesGrid) inquiriesGrid.style.display = "none";
+      if (emptyAllInquiriesState) emptyAllInquiriesState.style.display = "none";
+      if (emptyFilterInquiriesState) emptyFilterInquiriesState.style.display = "none";
+
+      try {
+        const response = await getAdminInquiries();
+        if (response && response.success) {
+          allInquiriesList = response.inquiries || [];
+          if (loadingInquiriesState) loadingInquiriesState.style.display = "none";
+
+          updateInquiryFilterCounts();
+          applyInquiryFilter(currentInquiryFilter);
+        } else {
+          throw new Error((response && response.message) || "Failed to retrieve platform inquiries.");
+        }
+      } catch (err) {
+        console.error("Error fetching platform inquiries:", err);
+        if (loadingInquiriesState) loadingInquiriesState.style.display = "none";
+        if (errorInquiriesTitle) errorInquiriesTitle.textContent = "Unable to Load Inquiries";
+        if (errorInquiriesMessage) errorInquiriesMessage.textContent = err.message || "Failed to communicate with inquiry service.";
+        if (errorInquiriesState) errorInquiriesState.style.display = "block";
+      }
+    }
+
+    filterTabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        applyInquiryFilter(tab.dataset.filter);
+      });
+    });
+
+    if (clearInquiryFilterBtn) {
+      clearInquiryFilterBtn.addEventListener("click", () => {
+        applyInquiryFilter("All");
+      });
+    }
+
+    if (retryInquiriesBtn) retryInquiriesBtn.addEventListener("click", fetchPlatformInquiries);
+    if (refreshInquiriesBtn) refreshInquiriesBtn.addEventListener("click", fetchPlatformInquiries);
+
+    // Mobile Navbar Toggle
+    const navToggle = document.getElementById("navToggle");
+    const navMenu = document.getElementById("navMenu");
+    if (navToggle && navMenu) {
+      navToggle.addEventListener("click", () => {
+        const isOpen = navMenu.classList.toggle("is-open");
+        navToggle.setAttribute("aria-expanded", String(isOpen));
+      });
+    }
+
+    // Initial Load: Fetch both queues
+    fetchAgents();
+    fetchPlatformInquiries();
+  </script>
+</body>
+</html>

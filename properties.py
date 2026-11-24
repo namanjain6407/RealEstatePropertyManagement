@@ -171,27 +171,36 @@ def add_property_listing(property_data, agent_id):
     if not (len(pincode) == 6 and pincode.isdigit()):
         return False, "Pincode must be a string containing exactly 6 numeric digits.", None
 
-    # Validate latitude (-90 to 90, finite)
+    # Validate latitude and longitude (optional, but both or neither must be provided)
     lat_raw = loc_data.get("latitude")
-    if lat_raw is None or isinstance(lat_raw, bool):
-        return False, "Latitude is required and must be between -90 and 90.", None
-    try:
-        latitude = float(lat_raw)
-        if not math.isfinite(latitude) or not (-90.0 <= latitude <= 90.0):
-            return False, "Latitude must be a finite number between -90 and 90.", None
-    except (ValueError, TypeError):
-        return False, "Latitude must be a valid number between -90 and 90.", None
-
-    # Validate longitude (-180 to 180, finite)
     long_raw = loc_data.get("longitude")
-    if long_raw is None or isinstance(long_raw, bool):
-        return False, "Longitude is required and must be between -180 and 180.", None
-    try:
-        longitude = float(long_raw)
-        if not math.isfinite(longitude) or not (-180.0 <= longitude <= 180.0):
-            return False, "Longitude must be a finite number between -180 and 180.", None
-    except (ValueError, TypeError):
-        return False, "Longitude must be a valid number between -180 and 180.", None
+
+    lat_is_empty = lat_raw is None or (isinstance(lat_raw, str) and not lat_raw.strip())
+    long_is_empty = long_raw is None or (isinstance(long_raw, str) and not long_raw.strip())
+
+    if lat_is_empty and long_is_empty:
+        latitude = None
+        longitude = None
+    elif lat_is_empty or long_is_empty:
+        return False, "Both latitude and longitude must be provided, or both must be omitted.", None
+    else:
+        if isinstance(lat_raw, bool):
+            return False, "Latitude must be a valid number between -90 and 90.", None
+        try:
+            latitude = float(lat_raw)
+            if not math.isfinite(latitude) or not (-90.0 <= latitude <= 90.0):
+                return False, "Latitude must be a finite number between -90 and 90.", None
+        except (ValueError, TypeError):
+            return False, "Latitude must be a valid number between -90 and 90.", None
+
+        if isinstance(long_raw, bool):
+            return False, "Longitude must be a valid number between -180 and 180.", None
+        try:
+            longitude = float(long_raw)
+            if not math.isfinite(longitude) or not (-180.0 <= longitude <= 180.0):
+                return False, "Longitude must be a finite number between -180 and 180.", None
+        except (ValueError, TypeError):
+            return False, "Longitude must be a valid number between -180 and 180.", None
 
     # 5. Prepare documents with UTC timestamps and GeoJSON coordinates
     now = datetime.now(timezone.utc)
@@ -204,13 +213,14 @@ def add_property_listing(property_data, agent_id):
         "pincode": pincode,
         "latitude": latitude,
         "longitude": longitude,
-        "coordinates": {
-            "type": "Point",
-            "coordinates": [longitude, latitude],
-        },
         "created_at": now,
         "updated_at": now,
     }
+    if latitude is not None and longitude is not None:
+        location_doc["coordinates"] = {
+            "type": "Point",
+            "coordinates": [longitude, latitude],
+        }
 
     property_doc = {
         "title": title,
@@ -430,6 +440,82 @@ def search_properties(filters=None):
     except Exception as error:
         print("Unexpected Error in search_properties:", error)
         return False, []
+
+
+def get_agent_properties(agent_id):
+    """
+    Fetch all property listings belonging to a specific Agent.
+
+    Args:
+        agent_id (str | ObjectId): The Agent document's _id.
+
+    Returns:
+        tuple: (True, list[dict]) on success, or (False, "error_message") on failure.
+    """
+    if isinstance(agent_id, str):
+        if not ObjectId.is_valid(agent_id):
+            return False, "Invalid agent ID format."
+        try:
+            agent_oid = ObjectId(agent_id)
+        except (InvalidId, TypeError):
+            return False, "Invalid agent ID format."
+    elif isinstance(agent_id, ObjectId):
+        agent_oid = agent_id
+    else:
+        return False, "Invalid agent ID format."
+
+    pipeline = [
+        {"$match": {"agent_id": agent_oid}},
+        {
+            "$lookup": {
+                "from": "locations",
+                "localField": "location_id",
+                "foreignField": "_id",
+                "as": "location",
+            }
+        },
+        {
+            "$unwind": {
+                "path": "$location",
+                "preserveNullAndEmptyArrays": True,
+            }
+        },
+        {"$sort": {"created_at": -1}},
+        {
+            "$project": {
+                "_id": 0,
+                "property_id": {"$toString": "$_id"},
+                "title": 1,
+                "price": 1,
+                "status": 1,
+                "property_type": 1,
+                "listing_type": 1,
+                "area_sqft": 1,
+                "rooms": 1,
+                "images": 1,
+                "created_at": 1,
+                "updated_at": 1,
+                "location": {
+                    "city": "$location.city",
+                    "locality": "$location.locality",
+                    "address": "$location.address",
+                    "state": "$location.state",
+                    "pincode": "$location.pincode",
+                },
+            }
+        },
+    ]
+
+    try:
+        cursor = properties_collection.aggregate(pipeline)
+        properties = list(cursor)
+        return True, properties
+    except PyMongoError as error:
+        print("Database Error in get_agent_properties:", error)
+        return False, "Database error occurred while fetching agent properties."
+    except Exception as error:
+        print("Unexpected Error in get_agent_properties:", error)
+        return False, "An unexpected error occurred while fetching agent properties."
 
 
 # Roles permitted to call update_listing_price()

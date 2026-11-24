@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Property Listing | EstateOne</title>
+    <title>Add Property Listing | EstateOne Luxury Marketplace</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         /* ==========================================================================
-           EstateOne Add Property Page - Premium Design System
+           EstateOne Add Property Page - Luxury Design System
            ========================================================================== */
         :root {
             --brand-navy-deep: #091924;
@@ -53,7 +53,7 @@
             position: relative;
             overflow: hidden;
             padding: 0 6%;
-            min-height: 420px;
+            min-height: 380px;
             border-bottom: 1px solid rgba(183, 228, 199, 0.15);
         }
 
@@ -148,7 +148,7 @@
         .hero-content.add-hero-content {
             max-width: 1260px;
             margin: 0 auto;
-            padding: 48px 0 54px;
+            padding: 44px 0 50px;
             position: relative;
             z-index: 10;
         }
@@ -166,7 +166,7 @@
             letter-spacing: 1.2px;
             color: var(--brand-mint);
             text-transform: uppercase;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
             backdrop-filter: blur(8px);
         }
 
@@ -187,11 +187,11 @@
 
         .add-hero-content h1 {
             font-family: 'Manrope', sans-serif;
-            font-size: clamp(34px, 4.2vw, 54px);
+            font-size: clamp(32px, 4vw, 50px);
             font-weight: 800;
             line-height: 1.15;
             letter-spacing: -2px;
-            margin: 0 0 14px 0;
+            margin: 0 0 12px 0;
             color: #ffffff;
             max-width: 780px;
         }
@@ -204,7 +204,7 @@
         }
 
         .hero-description {
-            font-size: 15.5px;
+            font-size: 15px;
             line-height: 1.65;
             color: #c0d1dc;
             max-width: 620px;
@@ -237,9 +237,9 @@
             align-items: center;
             justify-content: space-between;
             gap: 20px;
-            padding-bottom: 28px;
+            padding-bottom: 24px;
             border-bottom: 1px solid #edf2f5;
-            margin-bottom: 34px;
+            margin-bottom: 30px;
             flex-wrap: wrap;
         }
 
@@ -269,6 +269,98 @@
             color: var(--brand-mint-dark);
             font-size: 12px;
             font-weight: 700;
+        }
+
+        /* --------------------------------------------------------------------------
+           DYNAMIC FEEDBACK BANNER
+           -------------------------------------------------------------------------- */
+        .form-feedback-banner {
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            animation: bannerSlideIn 0.3s ease-out;
+        }
+
+        @keyframes bannerSlideIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-feedback-banner.feedback-success {
+            background-color: #ecfdf5;
+            border: 1.5px solid #a7f3d0;
+            color: #065f46;
+        }
+
+        .form-feedback-banner.feedback-error {
+            background-color: #fef2f2;
+            border: 1.5px solid #fecaca;
+            color: #991b1b;
+        }
+
+        .feedback-icon {
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            margin-top: 1px;
+        }
+
+        .feedback-body {
+            flex: 1;
+        }
+
+        .feedback-body strong {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 2px;
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .feedback-body p {
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 0 0 8px 0;
+        }
+
+        .feedback-body p:last-child {
+            margin-bottom: 0;
+        }
+
+        .feedback-action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #065f46;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 8px 18px;
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            margin-top: 8px;
+            transition: background-color 0.2s ease;
+        }
+
+        .feedback-action-btn:hover {
+            background-color: #044e3a;
+        }
+
+        .feedback-close {
+            background: none;
+            border: none;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            color: inherit;
+            opacity: 0.6;
+            padding: 2px 6px;
+        }
+
+        .feedback-close:hover {
+            opacity: 1;
         }
 
         /* --------------------------------------------------------------------------
@@ -368,6 +460,7 @@
             position: relative;
             display: flex;
             align-items: center;
+            width: 100%;
         }
 
         .input-control-wrap input,
@@ -414,7 +507,7 @@
         }
 
         .add-field textarea {
-            min-height: 96px;
+            min-height: 100px;
             resize: vertical;
             line-height: 1.6;
         }
@@ -425,8 +518,152 @@
             margin: 2px 0 0 2px;
         }
 
+        /* Helper button for geolocation */
+        .location-detect-row {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin-top: 4px;
+        }
+
+        .btn-detect-location {
+            background: none;
+            border: 1px dashed #b7e4c7;
+            border-radius: var(--radius-sm);
+            padding: 5px 12px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--brand-mint-dark);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-detect-location:hover {
+            background: #edf7f0;
+            border-color: #52b788;
+        }
+
         /* --------------------------------------------------------------------------
-           4. FORM ACTIONS (SUBMIT / RESET / CANCEL)
+           4. IMAGE UPLOAD DROPZONE & PREVIEWS
+           -------------------------------------------------------------------------- */
+        .image-dropzone-container {
+            border: 2px dashed #cbd5e1;
+            border-radius: var(--radius-md);
+            padding: 32px 20px;
+            text-align: center;
+            background-color: #fbfdfc;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .image-dropzone-container:hover,
+        .image-dropzone-container.drag-over {
+            border-color: var(--brand-border-focus);
+            background-color: #f0fdf4;
+        }
+
+        .image-dropzone-icon {
+            width: 44px;
+            height: 44px;
+            margin: 0 auto 12px;
+            color: var(--brand-mint-dark);
+            background: #e8f5ed;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+        }
+
+        .image-dropzone-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--brand-navy);
+            margin-bottom: 4px;
+        }
+
+        .image-dropzone-sub {
+            font-size: 12px;
+            color: var(--brand-text-muted);
+            margin: 0;
+        }
+
+        .hidden-file-input {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+
+        .image-previews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 14px;
+            margin-top: 16px;
+        }
+
+        .image-preview-item {
+            position: relative;
+            aspect-ratio: 4/3;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            background-color: #f1f5f9;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .image-preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .image-preview-badge {
+            position: absolute;
+            bottom: 4px;
+            left: 4px;
+            background: rgba(9, 25, 36, 0.75);
+            color: #ffffff;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            backdrop-filter: blur(4px);
+            max-width: 90%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .image-preview-remove {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(220, 38, 38, 0.9);
+            color: #ffffff;
+            border: none;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 1;
+            transition: transform 0.15s ease;
+        }
+
+        .image-preview-remove:hover {
+            transform: scale(1.1);
+            background: #b91c1c;
+        }
+
+        /* --------------------------------------------------------------------------
+           5. FORM ACTIONS (SUBMIT / RESET / CANCEL)
            -------------------------------------------------------------------------- */
         .form-actions-bar {
             grid-column: 1 / -1;
@@ -486,7 +723,7 @@
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            padding: 13px 32px;
+            padding: 14px 34px;
             background: var(--brand-navy);
             color: #ffffff;
             border: none;
@@ -499,44 +736,16 @@
             transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        .btn-submit-publish:hover {
+        .btn-submit-publish:hover:not(:disabled) {
             background: #27563f;
             transform: translateY(-2px);
             box-shadow: 0 8px 24px rgba(39, 86, 63, 0.28);
         }
 
-        .btn-submit-publish:active {
-            transform: translateY(0);
-        }
-
-        /* --------------------------------------------------------------------------
-           5. FLASH MESSAGES
-           -------------------------------------------------------------------------- */
-        .flash-messages {
-            margin: 20px 0 0 0;
-        }
-
-        .flash-message {
-            padding: 14px 20px;
-            border-radius: var(--radius-md);
-            font-size: 13.5px;
-            font-weight: 600;
-            margin-bottom: 16px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .flash-message.success {
-            background: #ebfaf0;
-            color: #1b4332;
-            border: 1px solid #b7e4c7;
-        }
-
-        .flash-message.error {
-            background: #fff0f0;
-            color: #991b1b;
-            border: 1px solid #fecaca;
+        .btn-submit-publish:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
         }
 
         /* --------------------------------------------------------------------------
@@ -578,7 +787,7 @@
             }
 
             .add-form-card {
-                padding: 30px 22px;
+                padding: 30px 20px;
                 margin-top: -30px;
             }
 
@@ -629,6 +838,18 @@
             </a>
 
             <div class="nav-actions">
+                {% if session.get('role') == 'Agent' %}
+                <a href="{{ url_for('agent_inquiries') }}" class="nav-link-btn">
+                    <span>✉</span>
+                    <span>Inquiries</span>
+                </a>
+                {% endif %}
+                {% if session.get('role') == 'Admin' %}
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-link-btn">
+                    <span>🛡</span>
+                    <span>Admin Portal</span>
+                </a>
+                {% endif %}
                 <a href="{{ url_for('home') }}" class="nav-link-btn">
                     <span>←</span>
                     <span>Back to listings</span>
@@ -660,20 +881,6 @@
          ======================================================================== -->
     <main class="container add-page">
 
-        <!-- FLASH MESSAGES -->
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                <div class="flash-messages">
-                    {% for category, message in messages %}
-                        <div class="flash-message {{ category }}">
-                            <span>ℹ</span>
-                            <span>{{ message }}</span>
-                        </div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-        {% endwith %}
-
         <!-- FORM CARD -->
         <div class="add-form-card">
 
@@ -684,11 +891,22 @@
                 </div>
                 <div class="status-badge">
                     <span>●</span>
-                    <span>Ready for Publishing</span>
+                    <span>Approved Agent Portal</span>
                 </div>
             </div>
 
-            <form action="{{ url_for('add_property') }}" method="POST" class="add-property-form">
+            <!-- Dynamic Feedback Alert Container -->
+            <div id="formFeedback" class="form-feedback-banner" style="display: none;" role="alert" aria-live="polite">
+                <div class="feedback-icon" id="feedbackIcon"></div>
+                <div class="feedback-body">
+                    <strong id="feedbackTitle">Notification</strong>
+                    <p id="feedbackMessage"></p>
+                    <div id="feedbackActions" style="display: none;"></div>
+                </div>
+                <button type="button" class="feedback-close" aria-label="Close notification" id="feedbackCloseBtn">&times;</button>
+            </div>
+
+            <form id="addPropertyForm" class="add-property-form" novalidate>
 
                 <!-- ============================================================
                      SECTION 1: BASIC PROPERTY INFORMATION
@@ -705,7 +923,7 @@
                 <div class="add-field full-width">
                     <label for="title">
                         <span>Property Title <span class="required-star">*</span></span>
-                        <span class="optional-tag">Max 150 characters</span>
+                        <span class="optional-tag">Min 3 · Max 150 characters</span>
                     </label>
                     <div class="input-control-wrap">
                         <input
@@ -728,14 +946,16 @@
                     <div class="input-control-wrap">
                         <select id="property_type" name="property_type" required>
                             <option value="">Select property type</option>
-                            <option value="Flat">Flat / Apartment</option>
-                            <option value="House">House / Independent Villa</option>
+                            <option value="Apartment">Apartment / Flat</option>
+                            <option value="Independent House">Independent House</option>
+                            <option value="Villa">Luxury Villa</option>
                             <option value="Plot">Plot / Residential Land</option>
-                            <option value="Room">Single Room</option>
+                            <option value="Commercial">Commercial Property</option>
                             <option value="PG">Paying Guest (PG)</option>
                             <option value="Hostel">Hostel Accommodation</option>
                         </select>
                     </div>
+                    <span class="field-helper">Architecture or zoning classification.</span>
                 </div>
 
                 <!-- 3. LISTING TYPE -->
@@ -750,6 +970,22 @@
                             <option value="Rent">For Rent (Monthly Lease)</option>
                         </select>
                     </div>
+                    <span class="field-helper">Commercial transaction modality.</span>
+                </div>
+
+                <!-- 4. DESCRIPTION (FULL WIDTH) -->
+                <div class="add-field full-width">
+                    <label for="description">
+                        <span>Property Description <span class="required-star">*</span></span>
+                        <span class="optional-tag">Key highlights & amenities</span>
+                    </label>
+                    <textarea
+                        id="description"
+                        name="description"
+                        placeholder="Highlight key luxury finishes, balcony views, smart home automation, parking slots, and society amenities..."
+                        required
+                    ></textarea>
+                    <span class="field-helper">Comprehensive summary of the property features.</span>
                 </div>
 
                 <!-- ============================================================
@@ -758,65 +994,48 @@
                 <div class="form-section-banner">
                     <div class="section-step-num">02</div>
                     <div class="section-heading-text">
-                        <h3>Property Details & Agent Allocation</h3>
-                        <p>Specify the architectural dimensions, room count, and assigned representative.</p>
+                        <h3>Property Dimensions & Layout</h3>
+                        <p>Specify the built-up area and bedroom or room capacity.</p>
                     </div>
                 </div>
 
-                <!-- 4. SUPER AREA -->
+                <!-- 5. AREA SQFT -->
                 <div class="add-field">
                     <label for="area_sqft">
-                        <span>Super Built-up Area (Sq. Ft.) <span class="required-star">*</span></span>
+                        <span>Built-up Area (Sq. Ft.) <span class="required-star">*</span></span>
                     </label>
                     <div class="input-control-wrap">
                         <input
                             type="number"
                             id="area_sqft"
                             name="area_sqft"
-                            min="0.01"
-                            step="0.01"
-                            placeholder="e.g. 1450"
+                            min="1"
+                            step="any"
+                            placeholder="e.g. 1850"
                             required
                         >
                     </div>
                     <span class="field-helper">Total carpet or super built-up space in square feet.</span>
                 </div>
 
-                <!-- 5. NUMBER OF ROOMS -->
+                <!-- 6. NUMBER OF ROOMS -->
                 <div class="add-field">
                     <label for="rooms">
-                        <span>Number of Rooms / Bedrooms <span class="required-star">*</span></span>
+                        <span id="roomsLabelText">Number of Rooms / BHK <span class="required-star" id="roomsRequiredStar">*</span></span>
+                        <span class="optional-tag" id="roomsOptionalTag">Required for selected type</span>
                     </label>
                     <div class="input-control-wrap">
                         <input
                             type="number"
                             id="rooms"
                             name="rooms"
-                            min="0"
+                            min="1"
                             step="1"
                             placeholder="e.g. 3"
                             required
                         >
                     </div>
-                    <span class="field-helper">Total usable rooms or BHK room count.</span>
-                </div>
-
-                <!-- 6. ASSIGNED AGENT (FULL WIDTH ON TWO-COLUMN GRID OR SPAN) -->
-                <div class="add-field full-width">
-                    <label for="agent_id">
-                        <span>Assigned Licensed Agent <span class="required-star">*</span></span>
-                    </label>
-                    <div class="input-control-wrap">
-                        <select id="agent_id" name="agent_id" required>
-                            <option value="">Select an agent</option>
-                            {% for agent in agents %}
-                                <option value="{{ agent.agent_id }}">
-                                    {{ agent.name }} ({{ agent.phone }})
-                                </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    <span class="field-helper">The verified point-of-contact responsible for handling buyer inquiries.</span>
+                    <span class="field-helper" id="roomsHelperText">Total usable bedrooms or BHK count (integer >= 1).</span>
                 </div>
 
                 <!-- ============================================================
@@ -825,60 +1044,151 @@
                 <div class="form-section-banner">
                     <div class="section-step-num">03</div>
                     <div class="section-heading-text">
-                        <h3>Location Information</h3>
-                        <p>Provide verified geographical details so prospects can find the neighborhood.</p>
+                        <h3>Location & Geographical Coordinates</h3>
+                        <p>Provide exact geographical and address details for map plotting and site visits.</p>
                     </div>
                 </div>
 
-                <!-- 7. CITY -->
-                <div class="add-field">
-                    <label for="city">
-                        <span>City <span class="required-star">*</span></span>
-                        <span class="optional-tag">Max 80 chars</span>
+                <!-- 7. STREET ADDRESS (FULL WIDTH) -->
+                <div class="add-field full-width">
+                    <label for="address">
+                        <span>Street Address & Building <span class="required-star">*</span></span>
+                        <span class="optional-tag">Min 5 characters</span>
                     </label>
                     <div class="input-control-wrap">
                         <input
                             type="text"
-                            id="city"
-                            name="city"
-                            placeholder="e.g. Bengaluru, Mumbai, Pune"
-                            maxlength="80"
+                            id="address"
+                            name="address"
+                            placeholder="e.g. 104 Prestige Towers, 80 Feet Road, Near Metro Station"
                             required
                         >
                     </div>
+                    <span class="field-helper">Precise building, street, and door identification.</span>
                 </div>
 
                 <!-- 8. LOCALITY -->
                 <div class="add-field">
                     <label for="locality">
-                        <span>Locality / Neighborhood <span class="required-star">*</span></span>
-                        <span class="optional-tag">Max 100 chars</span>
+                        <span>Locality / Sector <span class="required-star">*</span></span>
+                        <span class="optional-tag">Min 2 chars</span>
                     </label>
                     <div class="input-control-wrap">
                         <input
                             type="text"
                             id="locality"
                             name="locality"
-                            placeholder="e.g. Indiranagar, Bandra West"
-                            maxlength="100"
+                            placeholder="e.g. Indiranagar, Bandra West, Koramangala"
                             required
                         >
                     </div>
                 </div>
 
-                <!-- 9. STREET ADDRESS (FULL WIDTH TEXTAREA) -->
-                <div class="add-field full-width">
-                    <label for="address">
-                        <span>Street Address or Landmark</span>
-                        <span class="optional-tag">Optional · Max 255 chars</span>
+                <!-- 9. CITY -->
+                <div class="add-field">
+                    <label for="city">
+                        <span>City <span class="required-star">*</span></span>
+                        <span class="optional-tag">Min 2 chars</span>
                     </label>
-                    <textarea
-                        id="address"
-                        name="address"
-                        placeholder="e.g. Flat 402, Sea View Apartments, Hill Road, Near Mehboob Studio"
-                        maxlength="255"
-                    ></textarea>
-                    <span class="field-helper">Precise address details for scheduling visits and property inspections.</span>
+                    <div class="input-control-wrap">
+                        <input
+                            type="text"
+                            id="city"
+                            name="city"
+                            placeholder="e.g. Bengaluru, Mumbai, Hyderabad"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <!-- 10. STATE -->
+                <div class="add-field">
+                    <label for="state">
+                        <span>State <span class="required-star">*</span></span>
+                        <span class="optional-tag">Min 2 chars</span>
+                    </label>
+                    <div class="input-control-wrap">
+                        <input
+                            type="text"
+                            id="state"
+                            name="state"
+                            placeholder="e.g. Karnataka, Maharashtra"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <!-- 11. PINCODE -->
+                <div class="add-field">
+                    <label for="pincode">
+                        <span>Postal PIN Code <span class="required-star">*</span></span>
+                        <span class="optional-tag">Exactly 6 digits</span>
+                    </label>
+                    <div class="input-control-wrap">
+                        <input
+                            type="text"
+                            id="pincode"
+                            name="pincode"
+                            placeholder="e.g. 560038"
+                            pattern="[0-9]{6}"
+                            maxlength="6"
+                            required
+                        >
+                    </div>
+                    <span class="field-helper">6-digit numeric postal code.</span>
+                </div>
+
+                <!-- 12. LATITUDE -->
+                <div class="add-field">
+                    <label for="latitude">
+                        <span>Latitude <span class="optional-tag">(Optional)</span></span>
+                        <span class="optional-tag">-90.0 to 90.0</span>
+                    </label>
+                    <div class="input-control-wrap">
+                        <input
+                            type="number"
+                            id="latitude"
+                            name="latitude"
+                            min="-90"
+                            max="90"
+                            step="any"
+                            placeholder="e.g. 12.9716"
+                        >
+                    </div>
+                </div>
+
+                <!-- 13. LONGITUDE -->
+                <div class="add-field">
+                    <label for="longitude">
+                        <span>Longitude <span class="optional-tag">(Optional)</span></span>
+                        <span class="optional-tag">-180.0 to 180.0</span>
+                    </label>
+                    <div class="input-control-wrap">
+                        <input
+                            type="number"
+                            id="longitude"
+                            name="longitude"
+                            min="-180"
+                            max="180"
+                            step="any"
+                            placeholder="e.g. 77.5946"
+                        >
+                    </div>
+                </div>
+
+                <!-- Quick Geolocation Detection Button -->
+                <div class="full-width location-detect-row">
+                    <button type="button" class="btn-detect-location" id="detectLocationBtn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <line x1="12" y1="2" x2="12" y2="6"></line>
+                            <line x1="12" y1="18" x2="12" y2="22"></line>
+                            <line x1="2" y1="12" x2="6" y2="12"></line>
+                            <line x1="18" y1="12" x2="22" y2="12"></line>
+                        </svg>
+                        <span>Auto-detect Current Coordinates</span>
+                    </button>
                 </div>
 
                 <!-- ============================================================
@@ -887,12 +1197,12 @@
                 <div class="form-section-banner">
                     <div class="section-step-num">04</div>
                     <div class="section-heading-text">
-                        <h3>Pricing Information</h3>
-                        <p>Define the total asking price or monthly rental amount.</p>
+                        <h3>Pricing & Financial Terms</h3>
+                        <p>Define the total asking purchase price or monthly rental amount.</p>
                     </div>
                 </div>
 
-                <!-- 10. PRICE (FULL WIDTH HIGHLIGHT) -->
+                <!-- 14. PRICE (FULL WIDTH) -->
                 <div class="add-field full-width">
                     <label for="price">
                         <span>Price (₹ INR) <span class="required-star">*</span></span>
@@ -903,13 +1213,55 @@
                             type="number"
                             id="price"
                             name="price"
-                            min="0"
-                            step="0.01"
-                            placeholder="e.g. 4500000 for sale or 35000 for rent"
+                            min="1"
+                            step="any"
+                            placeholder="e.g. 18500000 for Sale, or 65000 for Rent"
                             required
                         >
                     </div>
-                    <span class="field-helper">Enter total purchase value (e.g. 4500000) for Sale, or monthly rent (e.g. 35000) for Rent.</span>
+                    <span class="field-helper" id="priceHelperText">Enter total sale price (e.g. 18500000) or monthly rental fee in INR.</span>
+                </div>
+
+                <!-- ============================================================
+                     SECTION 5: PROPERTY GALLERY (GRIDFS IMAGES)
+                     ============================================================ -->
+                <div class="form-section-banner">
+                    <div class="section-step-num">05</div>
+                    <div class="section-heading-text">
+                        <h3>Property Imagery (GridFS Media)</h3>
+                        <p>Upload high-resolution photography stored securely in MongoDB GridFS.</p>
+                    </div>
+                </div>
+
+                <!-- 15. IMAGE UPLOAD DROPZONE (FULL WIDTH) -->
+                <div class="add-field full-width">
+                    <label>
+                        <span>Listing Gallery Photos</span>
+                        <span class="optional-tag" id="imageCountBadge">0 / 5 images selected</span>
+                    </label>
+
+                    <div class="image-dropzone-container" id="dropzoneArea">
+                        <input
+                            type="file"
+                            id="imageInput"
+                            name="images"
+                            class="hidden-file-input"
+                            accept="image/jpeg,image/png,image/webp"
+                            multiple
+                        >
+                        <div class="image-dropzone-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                        </div>
+                        <div class="image-dropzone-title">Click to browse or drag & drop property photos</div>
+                        <p class="image-dropzone-sub">Upload up to 5 images (JPEG, PNG, or WebP). Maximum 2 MB per file.</p>
+                    </div>
+
+                    <!-- Selected Images Preview Grid -->
+                    <div class="image-previews-grid" id="imagePreviewsContainer" style="display: none;"></div>
                 </div>
 
                 <!-- ============================================================
@@ -921,14 +1273,14 @@
                             <span>←</span>
                             <span>Cancel & Return</span>
                         </a>
-                        <button type="reset" class="btn-reset">
+                        <button type="button" class="btn-reset" id="resetFormBtn">
                             ↺ Clear Form
                         </button>
                     </div>
 
-                    <button type="submit" class="btn-submit-publish">
-                        <span>Publish Property Listing</span>
-                        <span>→</span>
+                    <button type="submit" class="btn-submit-publish" id="submitBtn">
+                        <span id="submitBtnText">Publish Property Listing</span>
+                        <span id="submitBtnArrow">→</span>
                     </button>
                 </div>
 
@@ -947,13 +1299,548 @@
         </a>
 
         <p>
-            Real Estate Property Listing & Management Platform
+            EstateOne Luxury Real Estate Marketplace & Agent Portal
         </p>
 
         <span>
-            © 2026 EstateOne · Connecting buyers and agents across India.
+            © 2026 EstateOne · Connecting buyers, sellers, and verified agents across India.
         </span>
     </footer>
+
+    <!-- ========================================================================
+         CLIENT-SIDE API INTEGRATION SCRIPT (ES MODULE)
+         ======================================================================== -->
+    <script type="module">
+        import { createProperty } from "{{ url_for('static', filename='js/properties.js') }}";
+        import { uploadPropertyImages } from "{{ url_for('static', filename='js/images.js') }}";
+
+        // Form and element references
+        const form = document.getElementById('addPropertyForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const submitBtnText = document.getElementById('submitBtnText');
+        const submitBtnArrow = document.getElementById('submitBtnArrow');
+        const resetFormBtn = document.getElementById('resetFormBtn');
+
+        // Feedback elements
+        const feedbackBanner = document.getElementById('formFeedback');
+        const feedbackIcon = document.getElementById('feedbackIcon');
+        const feedbackTitle = document.getElementById('feedbackTitle');
+        const feedbackMessage = document.getElementById('feedbackMessage');
+        const feedbackActions = document.getElementById('feedbackActions');
+        const feedbackCloseBtn = document.getElementById('feedbackCloseBtn');
+
+        // Fields
+        const titleInput = document.getElementById('title');
+        const propertyTypeSelect = document.getElementById('property_type');
+        const listingTypeSelect = document.getElementById('listing_type');
+        const descriptionInput = document.getElementById('description');
+        const areaInput = document.getElementById('area_sqft');
+        const roomsInput = document.getElementById('rooms');
+        const roomsRequiredStar = document.getElementById('roomsRequiredStar');
+        const roomsOptionalTag = document.getElementById('roomsOptionalTag');
+        const roomsHelperText = document.getElementById('roomsHelperText');
+        const addressInput = document.getElementById('address');
+        const localityInput = document.getElementById('locality');
+        const cityInput = document.getElementById('city');
+        const stateInput = document.getElementById('state');
+        const pincodeInput = document.getElementById('pincode');
+        const latitudeInput = document.getElementById('latitude');
+        const longitudeInput = document.getElementById('longitude');
+        const priceInput = document.getElementById('price');
+        const priceHelperText = document.getElementById('priceHelperText');
+        const detectLocationBtn = document.getElementById('detectLocationBtn');
+
+        // Image upload references
+        const imageInput = document.getElementById('imageInput');
+        const dropzoneArea = document.getElementById('dropzoneArea');
+        const imagePreviewsContainer = document.getElementById('imagePreviewsContainer');
+        const imageCountBadge = document.getElementById('imageCountBadge');
+
+        // State: array of selected File objects (max 5)
+        let selectedFiles = [];
+
+        const MAX_IMAGES = 5;
+        const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
+        const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+        const ROOMS_REQUIRED_TYPES = ['Apartment', 'Independent House', 'Villa', 'PG', 'Hostel'];
+
+        // --------------------------------------------------------------------------
+        // 1. ADAPTIVE ROOMS & PRICING UI BASED ON CATEGORY
+        // --------------------------------------------------------------------------
+        function updateAdaptiveFields() {
+            const propType = propertyTypeSelect.value;
+            const isRoomsRequired = ROOMS_REQUIRED_TYPES.includes(propType);
+
+            if (isRoomsRequired) {
+                roomsRequiredStar.style.display = 'inline';
+                roomsOptionalTag.textContent = 'Required';
+                roomsOptionalTag.style.color = '#d9383a';
+                roomsInput.required = true;
+                roomsHelperText.textContent = `Bedrooms or room count is required for ${propType} (integer >= 1).`;
+            } else {
+                roomsRequiredStar.style.display = 'none';
+                roomsOptionalTag.textContent = 'Optional';
+                roomsOptionalTag.style.color = '#92a2ad';
+                roomsInput.required = false;
+                roomsHelperText.textContent = `Optional room count for ${propType || 'this type'} (leave blank if not applicable).`;
+            }
+
+            const listType = listingTypeSelect.value;
+            if (listType === 'Rent') {
+                priceHelperText.textContent = 'Enter monthly rental asking amount in INR (e.g. 45000).';
+            } else {
+                priceHelperText.textContent = 'Enter total asking purchase price in INR (e.g. 18500000).';
+            }
+        }
+
+        propertyTypeSelect.addEventListener('change', updateAdaptiveFields);
+        listingTypeSelect.addEventListener('change', updateAdaptiveFields);
+
+        // --------------------------------------------------------------------------
+        // 2. GEOLOCATION QUICK-DETECTION
+        // --------------------------------------------------------------------------
+        if (detectLocationBtn && navigator.geolocation) {
+            detectLocationBtn.addEventListener('click', () => {
+                detectLocationBtn.disabled = true;
+                detectLocationBtn.textContent = 'Detecting coordinates...';
+
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        latitudeInput.value = pos.coords.latitude.toFixed(6);
+                        longitudeInput.value = pos.coords.longitude.toFixed(6);
+                        detectLocationBtn.disabled = false;
+                        detectLocationBtn.innerHTML = '<span>✓ Coordinates populated</span>';
+                        setTimeout(() => {
+                            detectLocationBtn.innerHTML = `
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                    <line x1="12" y1="2" x2="12" y2="6"></line>
+                                    <line x1="12" y1="18" x2="12" y2="22"></line>
+                                    <line x1="2" y1="12" x2="6" y2="12"></line>
+                                    <line x1="18" y1="12" x2="22" y2="12"></line>
+                                </svg>
+                                <span>Auto-detect Current Coordinates</span>
+                            `;
+                        }, 2500);
+                    },
+                    (err) => {
+                        detectLocationBtn.disabled = false;
+                        detectLocationBtn.innerHTML = '<span>Auto-detect Current Coordinates</span>';
+                        showFeedback('error', 'Location Access Notice', 'Unable to retrieve your current location. Please enter coordinates manually.');
+                    },
+                    { enableHighAccuracy: true, timeout: 10000 }
+                );
+            });
+        }
+
+        // --------------------------------------------------------------------------
+        // 3. IMAGE DROPZONE & PREVIEWS MANAGEMENT
+        // --------------------------------------------------------------------------
+        function renderImagePreviews() {
+            imagePreviewsContainer.innerHTML = '';
+
+            if (selectedFiles.length === 0) {
+                imagePreviewsContainer.style.display = 'none';
+                imageCountBadge.textContent = '0 / 5 images selected';
+                return;
+            }
+
+            imagePreviewsContainer.style.display = 'grid';
+            imageCountBadge.textContent = `${selectedFiles.length} / ${MAX_IMAGES} images selected`;
+
+            selectedFiles.forEach((file, index) => {
+                const item = document.createElement('div');
+                item.className = 'image-preview-item';
+
+                const img = document.createElement('img');
+                img.src = URL.createObjectURL(file);
+                img.alt = `Photo ${index + 1}`;
+                img.onload = () => URL.revokeObjectURL(img.src);
+
+                const badge = document.createElement('div');
+                badge.className = 'image-preview-badge';
+                const sizeKb = (file.size / 1024).toFixed(0);
+                badge.textContent = `${file.name} (${sizeKb} KB)`;
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'image-preview-remove';
+                removeBtn.innerHTML = '&times;';
+                removeBtn.title = 'Remove photo';
+                removeBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    selectedFiles.splice(index, 1);
+                    renderImagePreviews();
+                });
+
+                item.appendChild(img);
+                item.appendChild(badge);
+                item.appendChild(removeBtn);
+                imagePreviewsContainer.appendChild(item);
+            });
+        }
+
+        function handleFilesAdded(incomingFileList) {
+            const files = Array.from(incomingFileList);
+
+            for (const file of files) {
+                if (selectedFiles.length >= MAX_IMAGES) {
+                    showFeedback('error', 'Image Limit Reached', `A maximum of ${MAX_IMAGES} images can be attached to a listing.`);
+                    break;
+                }
+
+                // Check MIME type
+                if (!ALLOWED_MIME_TYPES.includes(file.type.toLowerCase())) {
+                    showFeedback('error', 'Invalid File Type', `File "${file.name}" has an unsupported format. Please upload JPEG, PNG, or WebP.`);
+                    continue;
+                }
+
+                // Check size (2 MB)
+                if (file.size > MAX_FILE_SIZE_BYTES) {
+                    const mb = (file.size / (1024 * 1024)).toFixed(2);
+                    showFeedback('error', 'File Too Large', `File "${file.name}" is ${mb} MB. Maximum allowed size is 2.00 MB per image.`);
+                    continue;
+                }
+
+                selectedFiles.push(file);
+            }
+
+            renderImagePreviews();
+        }
+
+        imageInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                handleFilesAdded(e.target.files);
+                imageInput.value = ''; // Reset so the same file can be re-selected if needed
+            }
+        });
+
+        // Drag & drop support on dropzone
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropzoneArea.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzoneArea.classList.add('drag-over');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropzoneArea.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzoneArea.classList.remove('drag-over');
+            });
+        });
+
+        dropzoneArea.addEventListener('drop', (e) => {
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                handleFilesAdded(e.dataTransfer.files);
+            }
+        });
+
+        // --------------------------------------------------------------------------
+        // 4. FEEDBACK BANNER HELPER
+        // --------------------------------------------------------------------------
+        function showFeedback(type, title, message, actionHtml = '') {
+            feedbackBanner.className = `form-feedback-banner feedback-${type}`;
+            feedbackTitle.textContent = title;
+            feedbackMessage.innerHTML = message;
+
+            if (type === 'success') {
+                feedbackIcon.innerHTML = `
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: #059669;">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                `;
+            } else {
+                feedbackIcon.innerHTML = `
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: #dc2626;">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                `;
+            }
+
+            if (actionHtml) {
+                feedbackActions.innerHTML = actionHtml;
+                feedbackActions.style.display = 'block';
+            } else {
+                feedbackActions.innerHTML = '';
+                feedbackActions.style.display = 'none';
+            }
+
+            feedbackBanner.style.display = 'flex';
+            feedbackBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function hideFeedback() {
+            feedbackBanner.style.display = 'none';
+        }
+
+        if (feedbackCloseBtn) {
+            feedbackCloseBtn.addEventListener('click', hideFeedback);
+        }
+
+        // Clear form handler
+        resetFormBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to clear all form fields?')) {
+                form.reset();
+                selectedFiles = [];
+                renderImagePreviews();
+                updateAdaptiveFields();
+                hideFeedback();
+            }
+        });
+
+        // --------------------------------------------------------------------------
+        // 5. CLIENT-SIDE FORM VALIDATION & SUBMISSION
+        // --------------------------------------------------------------------------
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideFeedback();
+
+            // Extract values
+            const title = titleInput.value.trim();
+            const propertyType = propertyTypeSelect.value.trim();
+            const listingType = listingTypeSelect.value.trim();
+            const description = descriptionInput.value.trim();
+            const areaRaw = areaInput.value;
+            const roomsRaw = roomsInput.value;
+            const address = addressInput.value.trim();
+            const locality = localityInput.value.trim();
+            const city = cityInput.value.trim();
+            const state = stateInput.value.trim();
+            const pincode = pincodeInput.value.trim();
+            const latRaw = latitudeInput.value;
+            const longRaw = longitudeInput.value;
+            const priceRaw = priceInput.value;
+
+            // 1. Title validation
+            if (!title || title.length < 3) {
+                showFeedback('error', 'Validation Error', 'Property Title is required and must be at least 3 characters.');
+                titleInput.focus();
+                return;
+            }
+
+            // 2. Property type validation
+            if (!propertyType) {
+                showFeedback('error', 'Validation Error', 'Please select a valid property category.');
+                propertyTypeSelect.focus();
+                return;
+            }
+
+            // 3. Listing type validation
+            if (!listingType || (listingType !== 'Sale' && listingType !== 'Rent')) {
+                showFeedback('error', 'Validation Error', 'Please select a valid listing agreement type (Sale or Rent).');
+                listingTypeSelect.focus();
+                return;
+            }
+
+            // 4. Description validation
+            if (!description) {
+                showFeedback('error', 'Validation Error', 'Property Description is required.');
+                descriptionInput.focus();
+                return;
+            }
+
+            // 5. Area validation
+            const area = parseFloat(areaRaw);
+            if (isNaN(area) || area <= 0) {
+                showFeedback('error', 'Validation Error', 'Built-up area must be a positive number greater than 0.');
+                areaInput.focus();
+                return;
+            }
+
+            // 6. Rooms validation
+            let rooms = null;
+            const isRoomsRequired = ROOMS_REQUIRED_TYPES.includes(propertyType);
+            if (isRoomsRequired) {
+                if (!roomsRaw || isNaN(parseInt(roomsRaw, 10)) || parseInt(roomsRaw, 10) < 1) {
+                    showFeedback('error', 'Validation Error', `Number of rooms is required for ${propertyType} and must be an integer >= 1.`);
+                    roomsInput.focus();
+                    return;
+                }
+                rooms = parseInt(roomsRaw, 10);
+            } else if (roomsRaw && roomsRaw.trim() !== '') {
+                const parsedRooms = parseInt(roomsRaw, 10);
+                if (isNaN(parsedRooms) || parsedRooms < 1) {
+                    showFeedback('error', 'Validation Error', 'Number of rooms must be an integer >= 1.');
+                    roomsInput.focus();
+                    return;
+                }
+                rooms = parsedRooms;
+            }
+
+            // 7. Location validation
+            if (!address || address.length < 5) {
+                showFeedback('error', 'Validation Error', 'Street Address must contain at least 5 characters.');
+                addressInput.focus();
+                return;
+            }
+
+            if (!locality || locality.length < 2) {
+                showFeedback('error', 'Validation Error', 'Locality must contain at least 2 characters.');
+                localityInput.focus();
+                return;
+            }
+
+            if (!city || city.length < 2) {
+                showFeedback('error', 'Validation Error', 'City must contain at least 2 characters.');
+                cityInput.focus();
+                return;
+            }
+
+            if (!state || state.length < 2) {
+                showFeedback('error', 'Validation Error', 'State must contain at least 2 characters.');
+                stateInput.focus();
+                return;
+            }
+
+            if (!/^\d{6}$/.test(pincode)) {
+                showFeedback('error', 'Validation Error', 'PIN Code must contain exactly 6 numeric digits (e.g. 560038).');
+                pincodeInput.focus();
+                return;
+            }
+
+            const hasLat = latRaw !== null && latRaw !== undefined && String(latRaw).trim() !== '';
+            const hasLong = longRaw !== null && longRaw !== undefined && String(longRaw).trim() !== '';
+            let latitude = null;
+            let longitude = null;
+
+            if (hasLat || hasLong) {
+                if (!hasLat || !hasLong) {
+                    showFeedback('error', 'Validation Error', 'Both latitude and longitude must be provided, or both must be omitted.');
+                    if (!hasLat) {
+                        latitudeInput.focus();
+                    } else {
+                        longitudeInput.focus();
+                    }
+                    return;
+                }
+
+                latitude = parseFloat(latRaw);
+                if (isNaN(latitude) || latitude < -90 || latitude > 90) {
+                    showFeedback('error', 'Validation Error', 'Latitude must be a valid number between -90 and 90.');
+                    latitudeInput.focus();
+                    return;
+                }
+
+                longitude = parseFloat(longRaw);
+                if (isNaN(longitude) || longitude < -180 || longitude > 180) {
+                    showFeedback('error', 'Validation Error', 'Longitude must be a valid number between -180 and 180.');
+                    longitudeInput.focus();
+                    return;
+                }
+            }
+
+            // 8. Price validation
+            const price = parseFloat(priceRaw);
+            if (isNaN(price) || price <= 0) {
+                showFeedback('error', 'Validation Error', 'Price must be a valid positive number in INR.');
+                priceInput.focus();
+                return;
+            }
+
+            // Construct payload matching properties.py backend schema
+            const propertyPayload = {
+                title: title,
+                property_type: propertyType,
+                listing_type: listingType,
+                area_sqft: area,
+                price: price,
+                description: description,
+                location: {
+                    address: address,
+                    locality: locality,
+                    city: city,
+                    state: state,
+                    pincode: pincode,
+                    latitude: latitude,
+                    longitude: longitude
+                }
+            };
+
+            if (rooms !== null) {
+                propertyPayload.rooms = rooms;
+            }
+
+            // ----------------------------------------------------------------------
+            // 6. EXECUTE CREATION & IMAGE UPLOAD
+            // ----------------------------------------------------------------------
+            // Prevent duplicate submissions
+            submitBtn.disabled = true;
+            submitBtnText.textContent = 'Publishing Listing...';
+            submitBtnArrow.textContent = '⏳';
+
+            try {
+                // Step 1: Create property listing via POST /api/agent/properties
+                const createResult = await createProperty(propertyPayload);
+
+                if (!createResult || !createResult.property_id) {
+                    throw new Error(createResult?.message || 'Failed to obtain property ID from server.');
+                }
+
+                const newPropertyId = createResult.property_id;
+
+                // Step 2: If images were selected, upload them via POST /api/properties/<id>/images
+                let imageUploadMessage = '';
+                if (selectedFiles.length > 0) {
+                    submitBtnText.textContent = `Uploading ${selectedFiles.length} Photo${selectedFiles.length > 1 ? 's' : ''}...`;
+
+                    try {
+                        const imageResult = await uploadPropertyImages(newPropertyId, selectedFiles);
+                        imageUploadMessage = ` along with ${selectedFiles.length} verified photo${selectedFiles.length > 1 ? 's' : ''}`;
+                    } catch (imgErr) {
+                        // Listing was created, but image upload encountered an error
+                        const detailUrl = `/property/${newPropertyId}`;
+                        showFeedback(
+                            'error',
+                            'Listing Created with Image Upload Warning',
+                            `Property listing was created successfully, but image upload failed: <em>${imgErr.message || 'Unknown upload error'}</em>. You can review the listing or upload images later.`,
+                            `<a href="${detailUrl}" class="feedback-action-btn">View Property Listing →</a>`
+                        );
+                        submitBtn.disabled = false;
+                        submitBtnText.textContent = 'Publish Property Listing';
+                        submitBtnArrow.textContent = '→';
+                        return;
+                    }
+                }
+
+                // Step 3: Success state
+                const detailUrl = `/property/${newPropertyId}`;
+                showFeedback(
+                    'success',
+                    'Listing Published Successfully!',
+                    `Your property listing has been successfully published to EstateOne${imageUploadMessage}.`,
+                    `<a href="${detailUrl}" class="feedback-action-btn">View New Property Details →</a>`
+                );
+
+                // Disable form inputs to prevent duplicate edits
+                submitBtnText.textContent = 'Listing Published ✓';
+                submitBtnArrow.textContent = '';
+                submitBtn.disabled = true;
+
+                // Optional smooth auto-redirect after 3 seconds
+                setTimeout(() => {
+                    window.location.href = detailUrl;
+                }, 3000);
+
+            } catch (err) {
+                submitBtn.disabled = false;
+                submitBtnText.textContent = 'Publish Property Listing';
+                submitBtnArrow.textContent = '→';
+
+                const errorMsg = err.message || (err.data && err.data.message) || 'An unexpected error occurred while publishing the listing.';
+                showFeedback('error', 'Listing Creation Failed', errorMsg);
+            }
+        });
+
+        // Initialize adaptive fields on page load
+        updateAdaptiveFields();
+    </script>
 
 </body>
 </html>

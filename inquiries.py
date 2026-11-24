@@ -254,6 +254,34 @@ def get_inquiries(actor_role, agent_id=None, status_filter=None, property_id=Non
                 "preserveNullAndEmptyArrays": True,
             }
         },
+        {
+            "$lookup": {
+                "from": "agents",
+                "localField": "agent_id",
+                "foreignField": "_id",
+                "as": "agent_info",
+            }
+        },
+        {
+            "$unwind": {
+                "path": "$agent_info",
+                "preserveNullAndEmptyArrays": True,
+            }
+        },
+        {
+            "$lookup": {
+                "from": "users",
+                "localField": "agent_info.user_id",
+                "foreignField": "_id",
+                "as": "agent_user",
+            }
+        },
+        {
+            "$unwind": {
+                "path": "$agent_user",
+                "preserveNullAndEmptyArrays": True,
+            }
+        },
     ])
 
     try:
@@ -261,6 +289,17 @@ def get_inquiries(actor_role, agent_id=None, status_filter=None, property_id=Non
         for doc in inquiries_collection.aggregate(pipeline):
             prop_info = doc.get("property_info") or {}
             buyer_info = doc.get("buyer_info") or {}
+            agent_info = doc.get("agent_info")
+            agent_user = doc.get("agent_user") or {}
+
+            agent_obj = None
+            if agent_info and isinstance(agent_info, dict):
+                agent_obj = {
+                    "name": agent_user.get("name"),
+                    "email": agent_user.get("email"),
+                    "phone": agent_info.get("phone"),
+                    "agency_name": agent_info.get("agency_name"),
+                }
 
             # Construct safe, sanitized inquiry item (never exposing password_hash or internal secrets)
             item = {
@@ -284,6 +323,7 @@ def get_inquiries(actor_role, agent_id=None, status_filter=None, property_id=Non
                     "name": buyer_info.get("name"),
                     "email": buyer_info.get("email"),
                 } if buyer_info else None,
+                "agent": agent_obj,
             }
             results.append(item)
 

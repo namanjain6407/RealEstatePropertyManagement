@@ -11,6 +11,7 @@ from flask import (
     session,
     jsonify,
     Response,
+    abort,
 )
 from dotenv import load_dotenv
 from bson import ObjectId
@@ -21,9 +22,10 @@ from auth import login_user, register_user
 from admin import get_pending_agents, update_agent_approval
 from properties import (
     add_property_listing,
+    get_agent_properties,
     search_properties,
     view_property_details,
-    update_listing_price,
+    update_listing_price as prop_update_listing_price,
     remove_sold_property,
 )
 from inquiries import (
@@ -111,7 +113,57 @@ def api_role_required(*allowed_roles):
 # Home route
 @app.route("/")
 def home():
-    return "EstateOne MongoDB Application is Running!"
+    return render_template("index.html")
+
+
+# Property details route
+@app.route("/property/<property_id>", methods=["GET"])
+def property_details(property_id):
+    """
+    Renders property details HTML page for any MongoDB 24-character ObjectId string.
+    Page JavaScript fetches live data via GET /api/properties/<property_id>.
+    """
+    return render_template("property_details.html", property_id=property_id)
+
+
+# Add property page route
+@app.route("/add-property", methods=["GET"])
+@login_required
+@role_required("Agent")
+def add_property():
+    return render_template("add_property.html")
+
+
+# Update property price page route
+@app.route("/update-property", methods=["GET"])
+@login_required
+@role_required("Agent")
+def update_listing_price():
+    return render_template("update_property.html")
+
+
+# Agent inquiries dashboard page route
+@app.route("/agent/inquiries", methods=["GET"])
+@login_required
+@role_required("Agent")
+def agent_inquiries():
+    """
+    Renders the Agent Inquiry Dashboard.
+    Restricted to authenticated users with the 'Agent' role.
+    """
+    return render_template("agent_inquiries.html")
+
+
+# Admin dashboard page route
+@app.route("/admin/dashboard", methods=["GET"])
+@login_required
+@role_required("Admin")
+def admin_dashboard():
+    """
+    Renders the Admin Dashboard.
+    Restricted to authenticated users with the 'Admin' role.
+    """
+    return render_template("admin_dashboard.html")
 
 
 # Database test route
@@ -168,10 +220,12 @@ def logout():
     return redirect(url_for("login"))
 
 
-# Register placeholder route
-@app.route("/register")
+# Register page route
+@app.route("/register", methods=["GET"])
 def register():
-    return "Registration will be available soon."
+    if "user_id" in session:
+        return redirect(url_for("home"))
+    return render_template("register.html")
 
 
 # --------------------------------------------------
@@ -492,6 +546,77 @@ def api_add_property():
     }), 400
 
 
+# Get logged-in Agent's property listings
+@app.route("/api/agent/properties", methods=["GET"])
+@api_role_required("Agent")
+def api_get_agent_properties():
+    """
+    Fetch all property listings belonging to the authenticated Agent.
+    Resolves agent_id securely from the active session.
+    """
+    user_id = session.get("user_id")
+    if not isinstance(user_id, str) or len(user_id) != 24 or not all(
+        c in "0123456789abcdefABCDEF" for c in user_id
+    ):
+        return jsonify({
+            "success": False,
+            "message": "Invalid user session."
+        }), 400
+
+    try:
+        user_oid = ObjectId(user_id)
+    except (InvalidId, TypeError):
+        return jsonify({
+            "success": False,
+            "message": "Invalid user session."
+        }), 400
+
+    try:
+        agent = db["agents"].find_one({"user_id": user_oid})
+    except Exception as error:
+        app.logger.error("Database error during agent profile lookup: %s", error)
+        return jsonify({
+            "success": False,
+            "message": "Failed to retrieve agent profile due to a database error."
+        }), 500
+
+    if not agent:
+        return jsonify({
+            "success": False,
+            "message": "Agent profile not found."
+        }), 404
+
+    if agent.get("approval_status") != "Approved":
+        return jsonify({
+            "success": False,
+            "message": "Access denied. Agent account is not approved."
+        }), 403
+
+    agent_id = agent["_id"]
+
+    try:
+        success, properties = get_agent_properties(agent_id)
+    except Exception as error:
+        app.logger.error("Unexpected error in get_agent_properties: %s", error)
+        return jsonify({
+            "success": False,
+            "message": "An unexpected error occurred while fetching agent properties."
+        }), 500
+
+    if not success:
+        return jsonify({
+            "success": False,
+            "message": properties if isinstance(properties, str) else "Failed to retrieve properties."
+        }), 500
+
+    safe_properties = _to_json_safe(properties)
+    return jsonify({
+        "success": True,
+        "count": len(safe_properties),
+        "properties": safe_properties
+    }), 200
+
+
 # --------------------------------------------------
 # PUBLIC PROPERTY API ROUTES
 # --------------------------------------------------
@@ -734,7 +859,7 @@ def api_update_property(property_id):
     new_status = body.get("new_status")
 
     try:
-        success, message = update_listing_price(
+        success, message = prop_update_listing_price(
             property_id=property_id,
             actor_role=actor_role,
             agent_id=agent_id,
@@ -1679,4 +1804,6 @@ def api_update_inquiry_status(inquiry_id):
 
 
 if __name__ == "__main__":
-    app.run(debug=True, use_reloader=False)
+    port = int(os.environ.get("PORT", 5000))
+    debug_mode = os.environ.get("FLASK_DEBUG", "False").lower() in ("true", "1")
+    app.run(host="0.0.0.0", port=port, debug=debug_mode, use_reloader=False)

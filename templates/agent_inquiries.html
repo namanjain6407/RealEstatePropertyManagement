@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Inquiries | EstateOne Agent Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Manrope:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <style>
+    /* ==========================================================================
+       ESTATEONE AGENT INQUIRIES DASHBOARD (Navy + Mint Design System)
+       ========================================================================== */
+
+    .inquiries-banner {
+      background: linear-gradient(145deg, #0a1c27 0%, #0e2433 100%);
+      color: #ffffff;
+      padding: 44px 0 50px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .inquiries-banner-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.68);
+      margin-bottom: 14px;
+    }
+
+    .breadcrumb a {
+      color: rgba(255, 255, 255, 0.68);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .breadcrumb a:hover {
+      color: var(--mint-green, #b7e4c7);
+    }
+
+    .inquiries-banner h1 {
+      color: #ffffff;
+      font-size: clamp(1.75rem, 3vw, 2.4rem);
+      font-weight: 800;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .inquiries-banner p {
+      color: rgba(255, 255, 255, 0.78);
+      max-width: 640px;
+      font-size: 0.98rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .status-pill-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      border-radius: var(--radius-md, 10px);
+      background-color: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(183, 228, 199, 0.28);
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #2ecc71;
+      box-shadow: 0 0 10px rgba(46, 204, 113, 0.6);
+      flex-shrink: 0;
+    }
+
+    .status-pill-label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .status-pill-box strong {
+      font-size: 0.88rem;
+      color: #ffffff;
+    }
+
+    /* Main Container */
+    .dashboard-container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 36px 20px 80px;
+    }
+
+    /* Guard Banner */
+    .agent-guard-banner {
+      background: #FFF4F2;
+      border: 1px solid #FADBD8;
+      border-radius: var(--radius-md, 10px);
+      padding: 24px;
+      margin: 30px auto;
+      text-align: center;
+      max-width: 600px;
+    }
+
+    .agent-guard-banner h2 {
+      color: #900C3F;
+      margin-bottom: 8px;
+      font-size: 1.25rem;
+    }
+
+    .agent-guard-banner p {
+      color: #555;
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+    }
+
+    /* Filter Toolbar */
+    .filter-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-color, #e1ece5);
+    }
+
+    .filter-tabs {
+      display: inline-flex;
+      background: #ffffff;
+      padding: 4px;
+      border-radius: var(--radius-pill, 9999px);
+      border: 1px solid var(--border-color, #e1ece5);
+      box-shadow: 0 2px 8px rgba(14, 36, 51, 0.04);
+      gap: 4px;
+    }
+
+    .filter-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-pill, 9999px);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-muted, #587364);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-tab:hover {
+      color: var(--navy-primary, #0e2433);
+      background: rgba(183, 228, 199, 0.15);
+    }
+
+    .filter-tab.active {
+      background: var(--navy-primary, #0e2433);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(14, 36, 51, 0.15);
+    }
+
+    .filter-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: rgba(14, 36, 51, 0.08);
+      color: var(--navy-primary, #0e2433);
+      transition: all 0.2s;
+    }
+
+    .filter-tab.active .filter-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .results-summary {
+      font-size: 0.88rem;
+      color: var(--text-muted, #587364);
+      font-weight: 600;
+    }
+
+    /* Cards Grid */
+    .inquiries-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .inquiries-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Inquiry Card */
+    .inquiry-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color, #e1ece5);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 0 4px 18px rgba(14, 36, 51, 0.04);
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+    }
+
+    .inquiry-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(14, 36, 51, 0.08);
+      border-color: #d1ded7;
+    }
+
+    /* Card Top Bar */
+    .inquiry-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #f0f5f2;
+    }
+
+    .inquiry-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill, 9999px);
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .inquiry-status-badge.new {
+      background: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #c8e6c9;
+    }
+
+    .inquiry-status-badge.contacted {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+
+    .inquiry-status-badge.closed {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    .inquiry-status-badge.updating {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .status-dot-sm {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .inquiry-date {
+      font-size: 0.8rem;
+      color: var(--text-muted, #587364);
+      font-weight: 500;
+    }
+
+    /* Property Info Box */
+    .inquiry-property-box {
+      background: var(--bg-canvas, #fbfdfc);
+      border: 1px solid #ebf2ee;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .inquiry-prop-kicker {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #6a7b72;
+      margin-bottom: 4px;
+    }
+
+    .inquiry-prop-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--navy-primary, #0e2433);
+      margin: 0 0 8px;
+      line-height: 1.35;
+    }
+
+    .inquiry-prop-title a {
+      color: var(--navy-primary, #0e2433);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .inquiry-prop-title a:hover {
+      color: var(--forest-green, #315e49);
+      text-decoration: underline;
+    }
+
+    .inquiry-prop-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .prop-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #ffffff;
+      border: 1px solid #dce8e0;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #2c4436;
+    }
+
+    .prop-price-pill {
+      background: rgba(49, 94, 73, 0.08);
+      border: 1px solid rgba(49, 94, 73, 0.2);
+      color: var(--forest-green, #315e49);
+      font-weight: 800;
+    }
+
+    /* Buyer Info Section */
+    .inquiry-buyer-box {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .buyer-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--navy-primary, #0e2433), #1e4a68);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .buyer-info-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .buyer-name {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--navy-primary, #0e2433);
+      margin: 0 0 3px;
+    }
+
+    .buyer-contact-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.82rem;
+    }
+
+    .buyer-contact-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #3b5847;
+      text-decoration: none;
+      word-break: break-all;
+      transition: color 0.2s;
+    }
+
+    .buyer-contact-link:hover {
+      color: var(--navy-primary, #0e2433);
+      text-decoration: underline;
+    }
+
+    .buyer-contact-empty {
+      color: #8c9b93;
+      font-style: italic;
+    }
+
+    /* Message Box */
+    .inquiry-message-card {
+      background: #f7faf8;
+      border: 1px solid #e1ece5;
+      border-left: 3px solid var(--forest-green, #315e49);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .inquiry-message-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #6a7b72;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .inquiry-message-body {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: #142b3b;
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    /* Workflow Actions */
+    .inquiry-card-actions {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid #f0f5f2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .workflow-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted, #587364);
+    }
+
+    .status-select-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 170px;
+    }
+
+    .inquiry-status-select {
+      width: 100%;
+      padding: 8px 30px 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1.5px solid var(--border-color, #e1ece5);
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: var(--navy-primary, #0e2433);
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e2433' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 14px;
+      transition: all 0.2s;
+    }
+
+    .inquiry-status-select:focus {
+      outline: none;
+      border-color: var(--forest-green, #315e49);
+      box-shadow: 0 0 0 3px rgba(49, 94, 73, 0.12);
+    }
+
+    .inquiry-status-select:disabled {
+      background-color: #f5f5f5;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    /* States: Loading, Empty, Error */
+    .state-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color, #e1ece5);
+      border-radius: 16px;
+      padding: 60px 24px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(14, 36, 51, 0.04);
+      margin: 20px 0;
+    }
+
+    .state-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #f0f7f3;
+      color: var(--forest-green, #315e49);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 16px;
+    }
+
+    .state-card h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--navy-primary, #0e2433);
+      margin-bottom: 8px;
+    }
+
+    .state-card p {
+      color: var(--text-muted, #587364);
+      max-width: 480px;
+      margin: 0 auto 20px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .btn-retry {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      background: var(--navy-primary, #0e2433);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-pill, 9999px);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-retry:hover {
+      background: var(--forest-green, #315e49);
+    }
+
+    /* Skeleton Loading Cards */
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .skeleton-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color, #e1ece5);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .skeleton-line {
+      height: 14px;
+      background: #eef3f0;
+      border-radius: 4px;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .skeleton-title {
+      height: 22px;
+      width: 70%;
+    }
+
+    .skeleton-box {
+      height: 80px;
+      background: #f7faf8;
+      border-radius: 8px;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    /* Toast Notification */
+    .toast-notification {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 1000;
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(14, 36, 51, 0.16);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .toast-notification.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .toast-notification.success {
+      background: #0e2433;
+      color: #ffffff;
+      border: 1px solid rgba(183, 228, 199, 0.4);
+    }
+
+    .toast-notification.error {
+      background: #900C3F;
+      color: #ffffff;
+      border: 1px solid #FADBD8;
+    }
+  </style>
+</head>
+<body class="agent-inquiries-body">
+
+  <!-- =====================================================================
+       NAVIGATION BAR
+  ====================================================================== -->
+  <header class="navbar" id="top">
+    <div class="container navbar-inner">
+      <a href="{{ url_for('home') }}" class="brand" aria-label="EstateOne Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M3 10.5L12 3L21 10.5V20C21 20.5523 20.5523 21 20 21H14.5V14.5H9.5V21H4C3.44772 21 3 20.5523 3 20V10.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">Estate<span>One</span></span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        id="navToggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="navMenu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav-menu" id="navMenu" aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li>
+            <a href="{{ url_for('home') }}" class="nav-link">Explore Properties</a>
+          </li>
+          {% if session.get('role') == 'Agent' %}
+          <li>
+            <a href="{{ url_for('add_property') }}" class="nav-link">List Property</a>
+          </li>
+          <li>
+            <a href="{{ url_for('update_listing_price') }}" class="nav-link">Update Price</a>
+          </li>
+          <li>
+            <a href="{{ url_for('agent_inquiries') }}" class="nav-link active">Inquiries</a>
+          </li>
+          {% endif %}
+          {% if session.get('role') == 'Admin' %}
+          <li>
+            <a href="{{ url_for('admin_dashboard') }}" class="nav-link">Admin Portal</a>
+          </li>
+          {% endif %}
+        </ul>
+
+        <div class="nav-actions">
+          {% if session.get('user_id') %}
+            <div class="user-pill" title="Signed in user">
+              <span class="user-pill-dot"></span>
+              <span class="user-pill-name">{{ session.get('name', 'Member') }}</span>
+              {% if session.get('role') %}
+                <span class="user-pill-role">{{ session.get('role') }}</span>
+              {% endif %}
+            </div>
+            <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm">
+              Logout
+            </a>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-ghost-light btn-sm">
+              Sign In
+            </a>
+            <a href="{{ url_for('register') }}" class="btn btn-mint btn-sm">
+              Get Started
+            </a>
+          {% endif %}
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       PAGE BANNER
+  ====================================================================== -->
+  <section class="inquiries-banner">
+    <div class="container inquiries-banner-inner">
+      <div>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="{{ url_for('home') }}">Marketplace</a>
+          <span aria-hidden="true">/</span>
+          <span>Agent Portal</span>
+          <span aria-hidden="true">/</span>
+          <span>Inquiries</span>
+        </nav>
+        <h1>Client Inquiries &amp; Lead Management</h1>
+        <p>
+          Review, respond to, and manage buyer inquiries submitted directly for your listed properties across India.
+        </p>
+      </div>
+
+      <div class="status-pill-box">
+        <span class="status-dot"></span>
+        <div>
+          <span class="status-pill-label">Portal Access Scope</span>
+          <strong>Agent Leads Only</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       MAIN DASHBOARD CONTENT
+  ====================================================================== -->
+  <main class="dashboard-container">
+
+    {% if session.get('role') != 'Agent' %}
+      <div class="agent-guard-banner">
+        <h2>Agent Portal Restricted</h2>
+        <p>
+          You are signed in as <strong>{{ session.get('role', 'Visitor') }}</strong>. Client inquiry management is reserved exclusively for approved EstateOne Agents.
+        </p>
+        <div>
+          {% if not session.get('user_id') %}
+            <a href="{{ url_for('login') }}" class="btn btn-navy">Sign In as Agent</a>
+          {% else %}
+            <a href="{{ url_for('home') }}" class="btn btn-navy">Return to Marketplace</a>
+          {% endif %}
+        </div>
+      </div>
+    {% else %}
+
+      <!-- Filter Toolbar -->
+      <section class="filter-toolbar" aria-label="Inquiry Filters">
+        <div class="filter-tabs" role="tablist" aria-label="Filter inquiries by status">
+          <button
+            type="button"
+            class="filter-tab active"
+            data-filter="All"
+            role="tab"
+            aria-selected="true"
+            id="tabAll"
+          >
+            <span>All</span>
+            <span class="filter-count" id="countAll">0</span>
+          </button>
+
+          <button
+            type="button"
+            class="filter-tab"
+            data-filter="New"
+            role="tab"
+            aria-selected="false"
+            id="tabNew"
+          >
+            <span>New</span>
+            <span class="filter-count" id="countNew">0</span>
+          </button>
+
+          <button
+            type="button"
+            class="filter-tab"
+            data-filter="Contacted"
+            role="tab"
+            aria-selected="false"
+            id="tabContacted"
+          >
+            <span>Contacted</span>
+            <span class="filter-count" id="countContacted">0</span>
+          </button>
+
+          <button
+            type="button"
+            class="filter-tab"
+            data-filter="Closed"
+            role="tab"
+            aria-selected="false"
+            id="tabClosed"
+          >
+            <span>Closed</span>
+            <span class="filter-count" id="countClosed">0</span>
+          </button>
+        </div>
+
+        <div class="results-summary" id="resultsSummary">
+          Showing <strong id="showingCount">0</strong> inquiries
+        </div>
+      </section>
+
+      <!-- Loading State: Skeleton Cards -->
+      <div id="loadingState" class="inquiries-grid" aria-live="polite">
+        <div class="skeleton-card">
+          <div class="skeleton-line" style="width: 30%;"></div>
+          <div class="skeleton-line skeleton-title"></div>
+          <div class="skeleton-box"></div>
+          <div class="skeleton-line" style="width: 90%;"></div>
+          <div class="skeleton-line" style="width: 70%;"></div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-line" style="width: 30%;"></div>
+          <div class="skeleton-line skeleton-title"></div>
+          <div class="skeleton-box"></div>
+          <div class="skeleton-line" style="width: 90%;"></div>
+          <div class="skeleton-line" style="width: 70%;"></div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-line" style="width: 30%;"></div>
+          <div class="skeleton-line skeleton-title"></div>
+          <div class="skeleton-box"></div>
+          <div class="skeleton-line" style="width: 90%;"></div>
+          <div class="skeleton-line" style="width: 70%;"></div>
+        </div>
+      </div>
+
+      <!-- Error State -->
+      <div id="errorState" class="state-card" style="display: none;" role="alert">
+        <div class="state-icon">⚠</div>
+        <h3 id="errorTitle">Unable to Load Inquiries</h3>
+        <p id="errorMessage">We encountered an issue communicating with the EstateOne server.</p>
+        <button type="button" class="btn-retry" id="retryBtn">
+          <span>⟳</span> Try Again
+        </button>
+      </div>
+
+      <!-- Empty State: Zero Inquiries for Agent -->
+      <div id="emptyAllState" class="state-card" style="display: none;">
+        <div class="state-icon">✉</div>
+        <h3>No inquiries received yet</h3>
+        <p>When buyers submit inquiries for your listings, they will appear here.</p>
+        <a href="{{ url_for('add_property') }}" class="btn-retry" style="text-decoration: none;">
+          List a New Property →
+        </a>
+      </div>
+
+      <!-- Empty State: Zero Inquiries for Selected Filter -->
+      <div id="emptyFilterState" class="state-card" style="display: none;">
+        <div class="state-icon">🔍</div>
+        <h3>No matching inquiries</h3>
+        <p id="emptyFilterMessage">No inquiries currently match the selected status filter.</p>
+        <button type="button" class="btn-retry" id="clearFilterBtn">
+          View All Inquiries
+        </button>
+      </div>
+
+      <!-- Inquiries Cards Grid -->
+      <div id="inquiriesGrid" class="inquiries-grid" style="display: none;">
+        <!-- Dynamically rendered via JavaScript using safe DOM methods -->
+      </div>
+
+    {% endif %}
+
+  </main>
+
+  <!-- =====================================================================
+       TOAST FEEDBACK NOTIFICATION
+  ====================================================================== -->
+  <div id="toastNotification" class="toast-notification" role="status" aria-live="polite">
+    <span id="toastIcon">✓</span>
+    <span id="toastMessage">Action completed successfully.</span>
+  </div>
+
+  <!-- =====================================================================
+       FOOTER
+  ====================================================================== -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-text">Estate<span>One</span></span>
+        <p>Premium real estate intelligence, listings, and advisor advisory across India.</p>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 EstateOne. All rights reserved. Agent Lead Management Portal.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       JAVASCRIPT MODULE INTEGRATION
+  ====================================================================== -->
+  <script type="module">
+    import { getAgentInquiries, updateInquiryStatus } from "{{ url_for('static', filename='js/inquiries.js') }}";
+
+    // Global in-memory cache of all inquiries
+    let allInquiries = [];
+    let currentFilter = "All";
+
+    // DOM Elements
+    const loadingState = document.getElementById("loadingState");
+    const errorState = document.getElementById("errorState");
+    const errorTitle = document.getElementById("errorTitle");
+    const errorMessage = document.getElementById("errorMessage");
+    const retryBtn = document.getElementById("retryBtn");
+    const emptyAllState = document.getElementById("emptyAllState");
+    const emptyFilterState = document.getElementById("emptyFilterState");
+    const emptyFilterMessage = document.getElementById("emptyFilterMessage");
+    const clearFilterBtn = document.getElementById("clearFilterBtn");
+    const inquiriesGrid = document.getElementById("inquiriesGrid");
+    const showingCount = document.getElementById("showingCount");
+
+    const countAll = document.getElementById("countAll");
+    const countNew = document.getElementById("countNew");
+    const countContacted = document.getElementById("countContacted");
+    const countClosed = document.getElementById("countClosed");
+    const filterTabs = document.querySelectorAll(".filter-tab");
+
+    const toastNotification = document.getElementById("toastNotification");
+    const toastIcon = document.getElementById("toastIcon");
+    const toastMessage = document.getElementById("toastMessage");
+    let toastTimeout = null;
+
+    // Toast Feedback Helper
+    function showToast(message, type = "success") {
+      if (!toastNotification || !toastMessage) return;
+      if (toastTimeout) clearTimeout(toastTimeout);
+
+      toastNotification.className = `toast-notification ${type} show`;
+      if (toastIcon) {
+        toastIcon.textContent = type === "success" ? "✓" : "⚠";
+      }
+      toastMessage.textContent = message;
+
+      toastTimeout = setTimeout(() => {
+        toastNotification.classList.remove("show");
+      }, 4000);
+    }
+
+    // Number & Currency Formatters
+    function formatPrice(val, listingType) {
+      const num = Number(val);
+      if (isNaN(num) || num <= 0) return "Price on Request";
+      const formatted = "₹" + num.toLocaleString("en-IN", { maximumFractionDigits: 0 });
+      if (listingType && String(listingType).toLowerCase() === "rent") {
+        return formatted + " / mo";
+      }
+      return formatted;
+    }
+
+    // Clean Date Formatter
+    function formatDate(isoStr) {
+      if (!isoStr) return "Recent";
+      try {
+        const raw = String(isoStr).trim();
+        // If timestamp lacks a timezone suffix (Z or +/-HH:MM after date part), treat as UTC
+        const hasTz = /Z$/i.test(raw) || /[+-]\d{2}(?::?\d{2})?$/.test(raw.slice(10));
+        const dateStr = hasTz ? raw : raw + "Z";
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return String(isoStr);
+        return d.toLocaleDateString("en-IN", {
+          timeZone: "Asia/Kolkata",
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      } catch {
+        return String(isoStr);
+      }
+    }
+
+    // Update Filter Tab Counts (Calculated strictly from the complete list)
+    function updateFilterCounts() {
+      const counts = {
+        All: allInquiries.length,
+        New: 0,
+        Contacted: 0,
+        Closed: 0
+      };
+
+      for (const item of allInquiries) {
+        if (item.status === "New") counts.New++;
+        else if (item.status === "Contacted") counts.Contacted++;
+        else if (item.status === "Closed") counts.Closed++;
+      }
+
+      if (countAll) countAll.textContent = counts.All;
+      if (countNew) countNew.textContent = counts.New;
+      if (countContacted) countContacted.textContent = counts.Contacted;
+      if (countClosed) countClosed.textContent = counts.Closed;
+    }
+
+    // Update Badge UI Element
+    function updateBadgeElement(badgeEl, status) {
+      if (!badgeEl) return;
+      badgeEl.className = `inquiry-status-badge ${String(status).toLowerCase()}`;
+      badgeEl.textContent = "";
+
+      const dot = document.createElement("span");
+      dot.className = "status-dot-sm";
+      dot.setAttribute("aria-hidden", "true");
+
+      const label = document.createElement("span");
+      label.textContent = status;
+
+      badgeEl.appendChild(dot);
+      badgeEl.appendChild(label);
+    }
+
+    // Create Inquiry Card using safe DOM construction (XSS prevention)
+    function createInquiryCard(inquiry) {
+      const card = document.createElement("article");
+      card.className = "inquiry-card";
+      card.dataset.id = inquiry.inquiry_id;
+
+      // 1. Top Header: Status Badge + Date
+      const header = document.createElement("div");
+      header.className = "inquiry-card-header";
+
+      const badge = document.createElement("span");
+      updateBadgeElement(badge, inquiry.status || "New");
+
+      const dateEl = document.createElement("time");
+      dateEl.className = "inquiry-date";
+      dateEl.textContent = formatDate(inquiry.created_at);
+
+      header.appendChild(badge);
+      header.appendChild(dateEl);
+      card.appendChild(header);
+
+      // 2. Property Information Box
+      const propBox = document.createElement("div");
+      propBox.className = "inquiry-property-box";
+
+      const propKicker = document.createElement("div");
+      propKicker.className = "inquiry-prop-kicker";
+      propKicker.textContent = "Associated Listing";
+      propBox.appendChild(propKicker);
+
+      const propTitle = document.createElement("h4");
+      propTitle.className = "inquiry-prop-title";
+
+      const prop = inquiry.property;
+      if (prop && prop.title) {
+        if (inquiry.property_id) {
+          const propLink = document.createElement("a");
+          propLink.href = `/property/${encodeURIComponent(inquiry.property_id)}`;
+          propLink.textContent = prop.title;
+          propTitle.appendChild(propLink);
+        } else {
+          propTitle.textContent = prop.title;
+        }
+      } else {
+        propTitle.textContent = "Property details unavailable or archived";
+        propTitle.style.color = "#8c9b93";
+        propTitle.style.fontWeight = "600";
+      }
+      propBox.appendChild(propTitle);
+
+      const pillsRow = document.createElement("div");
+      pillsRow.className = "inquiry-prop-pills";
+
+      if (prop) {
+        if (prop.property_type) {
+          const typePill = document.createElement("span");
+          typePill.className = "prop-meta-pill";
+          typePill.textContent = prop.property_type;
+          pillsRow.appendChild(typePill);
+        }
+
+        if (prop.listing_type) {
+          const listTypePill = document.createElement("span");
+          listTypePill.className = "prop-meta-pill";
+          listTypePill.textContent = prop.listing_type;
+          pillsRow.appendChild(listTypePill);
+        }
+
+        if (prop.price !== undefined && prop.price !== null) {
+          const pricePill = document.createElement("span");
+          pricePill.className = "prop-meta-pill prop-price-pill";
+          pricePill.textContent = formatPrice(prop.price, prop.listing_type);
+          pillsRow.appendChild(pricePill);
+        }
+
+        if (prop.status) {
+          const statusPill = document.createElement("span");
+          statusPill.className = "prop-meta-pill";
+          statusPill.style.background = prop.status === "Available" ? "rgba(183, 228, 199, 0.3)" : "#f1f5f9";
+          statusPill.textContent = prop.status;
+          pillsRow.appendChild(statusPill);
+        }
+      }
+
+      propBox.appendChild(pillsRow);
+      card.appendChild(propBox);
+
+      // 3. Buyer Information Section
+      const buyerBox = document.createElement("div");
+      buyerBox.className = "inquiry-buyer-box";
+
+      const avatar = document.createElement("div");
+      avatar.className = "buyer-avatar";
+      const buyerName = inquiry.buyer && inquiry.buyer.name ? inquiry.buyer.name : "Buyer";
+      avatar.textContent = buyerName.charAt(0).toUpperCase();
+      buyerBox.appendChild(avatar);
+
+      const buyerText = document.createElement("div");
+      buyerText.className = "buyer-info-text";
+
+      const nameEl = document.createElement("div");
+      nameEl.className = "buyer-name";
+      nameEl.textContent = buyerName;
+      buyerText.appendChild(nameEl);
+
+      const contactCol = document.createElement("div");
+      contactCol.className = "buyer-contact-row";
+
+      // Buyer Email
+      if (inquiry.buyer && inquiry.buyer.email) {
+        const emailLink = document.createElement("a");
+        emailLink.className = "buyer-contact-link";
+        emailLink.href = `mailto:${encodeURIComponent(inquiry.buyer.email)}`;
+        emailLink.textContent = "✉ " + inquiry.buyer.email;
+        contactCol.appendChild(emailLink);
+      }
+
+      // Buyer Phone
+      if (inquiry.phone && inquiry.phone.trim()) {
+        const phoneLink = document.createElement("a");
+        phoneLink.className = "buyer-contact-link";
+        phoneLink.href = `tel:${encodeURIComponent(inquiry.phone.trim())}`;
+        phoneLink.textContent = "📞 " + inquiry.phone.trim();
+        contactCol.appendChild(phoneLink);
+      } else {
+        const phoneEmpty = document.createElement("span");
+        phoneEmpty.className = "buyer-contact-empty";
+        phoneEmpty.textContent = "📞 Phone: Not provided";
+        contactCol.appendChild(phoneEmpty);
+      }
+
+      buyerText.appendChild(contactCol);
+      buyerBox.appendChild(buyerText);
+      card.appendChild(buyerBox);
+
+      // 4. Message Box
+      const messageCard = document.createElement("div");
+      messageCard.className = "inquiry-message-card";
+
+      const msgLabel = document.createElement("span");
+      msgLabel.className = "inquiry-message-label";
+      msgLabel.textContent = "Client Inquiry Message";
+      messageCard.appendChild(msgLabel);
+
+      const msgBody = document.createElement("p");
+      msgBody.className = "inquiry-message-body";
+      msgBody.textContent = inquiry.message || "(No message content provided)";
+      messageCard.appendChild(msgBody);
+      card.appendChild(messageCard);
+
+      // 5. Workflow Status Action Footer
+      const actions = document.createElement("div");
+      actions.className = "inquiry-card-actions";
+
+      const actionLabel = document.createElement("label");
+      actionLabel.className = "workflow-label";
+      actionLabel.textContent = "Update Status:";
+      actionLabel.setAttribute("for", `statusSelect_${inquiry.inquiry_id}`);
+      actions.appendChild(actionLabel);
+
+      const selectWrap = document.createElement("div");
+      selectWrap.className = "status-select-wrap";
+
+      const select = document.createElement("select");
+      select.id = `statusSelect_${inquiry.inquiry_id}`;
+      select.className = "inquiry-status-select";
+      select.dataset.currentStatus = inquiry.status || "New";
+
+      ["New", "Contacted", "Closed"].forEach(st => {
+        const opt = document.createElement("option");
+        opt.value = st;
+        opt.textContent = st;
+        if (st === inquiry.status) {
+          opt.selected = true;
+        }
+        select.appendChild(opt);
+      });
+
+      // Status Change Event Listener
+      select.addEventListener("change", async function () {
+        const newStatus = this.value;
+        const prevStatus = this.dataset.currentStatus;
+        if (newStatus === prevStatus) return;
+
+        // Prevent duplicate submissions & show updating state
+        select.disabled = true;
+        badge.className = "inquiry-status-badge updating";
+        badge.textContent = "Updating...";
+
+        try {
+          const result = await updateInquiryStatus(inquiry.inquiry_id, newStatus);
+          if (result && result.success) {
+            // Update in-memory item
+            inquiry.status = newStatus;
+            select.dataset.currentStatus = newStatus;
+
+            // Update badge UI
+            updateBadgeElement(badge, newStatus);
+
+            // Recalculate all 4 counts from complete list!
+            updateFilterCounts();
+
+            showToast(`Inquiry marked as ${newStatus}.`, "success");
+
+            // If current filter is active and doesn't match new status, re-apply filter with animation
+            if (currentFilter !== "All" && currentFilter !== newStatus) {
+              card.style.transition = "opacity 0.25s, transform 0.25s";
+              card.style.opacity = "0";
+              card.style.transform = "scale(0.96)";
+              setTimeout(() => {
+                applyFilter(currentFilter);
+              }, 250);
+            }
+          } else {
+            throw new Error((result && result.message) || "Failed to update status.");
+          }
+        } catch (err) {
+          console.error("Error updating inquiry status:", err);
+          // Restore previous status in UI
+          select.value = prevStatus;
+          updateBadgeElement(badge, prevStatus);
+          showToast(err.message || "Failed to update inquiry status.", "error");
+        } finally {
+          select.disabled = false;
+        }
+      });
+
+      selectWrap.appendChild(select);
+      actions.appendChild(selectWrap);
+      card.appendChild(actions);
+
+      return card;
+    }
+
+    // Render Filtered Inquiries
+    function renderInquiries(items) {
+      if (!inquiriesGrid) return;
+      inquiriesGrid.innerHTML = "";
+
+      if (showingCount) {
+        showingCount.textContent = items.length;
+      }
+
+      if (allInquiries.length === 0) {
+        inquiriesGrid.style.display = "none";
+        if (emptyAllState) emptyAllState.style.display = "block";
+        if (emptyFilterState) emptyFilterState.style.display = "none";
+        return;
+      }
+
+      if (items.length === 0) {
+        inquiriesGrid.style.display = "none";
+        if (emptyAllState) emptyAllState.style.display = "none";
+        if (emptyFilterState) {
+          emptyFilterState.style.display = "block";
+          if (emptyFilterMessage) {
+            emptyFilterMessage.textContent = `No inquiries currently have the status '${currentFilter}'.`;
+          }
+        }
+        return;
+      }
+
+      if (emptyAllState) emptyAllState.style.display = "none";
+      if (emptyFilterState) emptyFilterState.style.display = "none";
+      inquiriesGrid.style.display = "grid";
+
+      items.forEach(inquiry => {
+        const card = createInquiryCard(inquiry);
+        inquiriesGrid.appendChild(card);
+      });
+    }
+
+    // Apply Filter Tab
+    function applyFilter(filterName) {
+      currentFilter = filterName;
+
+      filterTabs.forEach(tab => {
+        const isMatch = tab.dataset.filter === filterName;
+        tab.classList.toggle("active", isMatch);
+        tab.setAttribute("aria-selected", isMatch ? "true" : "false");
+      });
+
+      const filtered = currentFilter === "All"
+        ? allInquiries
+        : allInquiries.filter(i => i.status === currentFilter);
+
+      renderInquiries(filtered);
+    }
+
+    // Fetch All Inquiries from Backend
+    async function fetchInquiries() {
+      if (loadingState) loadingState.style.display = "grid";
+      if (errorState) errorState.style.display = "none";
+      if (inquiriesGrid) inquiriesGrid.style.display = "none";
+      if (emptyAllState) emptyAllState.style.display = "none";
+      if (emptyFilterState) emptyFilterState.style.display = "none";
+
+      try {
+        const response = await getAgentInquiries();
+        if (response && response.success) {
+          allInquiries = response.inquiries || [];
+          if (loadingState) loadingState.style.display = "none";
+
+          // Calculate all four counts from complete list!
+          updateFilterCounts();
+
+          // Render with active filter
+          applyFilter(currentFilter);
+        } else {
+          throw new Error((response && response.message) || "Failed to retrieve agent inquiries.");
+        }
+      } catch (err) {
+        console.error("Error fetching agent inquiries:", err);
+        if (loadingState) loadingState.style.display = "none";
+        if (errorTitle) errorTitle.textContent = "Unable to Load Inquiries";
+        if (errorMessage) errorMessage.textContent = err.message || "Failed to communicate with the EstateOne inquiry service.";
+        if (errorState) errorState.style.display = "block";
+      }
+    }
+
+    // Wire Filter Tab Clicks
+    filterTabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        const filter = tab.dataset.filter;
+        applyFilter(filter);
+      });
+    });
+
+    if (clearFilterBtn) {
+      clearFilterBtn.addEventListener("click", () => {
+        applyFilter("All");
+      });
+    }
+
+    if (retryBtn) {
+      retryBtn.addEventListener("click", fetchInquiries);
+    }
+
+    // Mobile Navbar Drawer Toggle
+    const navToggle = document.getElementById("navToggle");
+    const navMenu = document.getElementById("navMenu");
+    if (navToggle && navMenu) {
+      navToggle.addEventListener("click", () => {
+        const isOpen = navMenu.classList.toggle("is-open");
+        navToggle.setAttribute("aria-expanded", String(isOpen));
+      });
+    }
+
+    // Initial Load
+    fetchInquiries();
+  </script>
+</body>
+</html>

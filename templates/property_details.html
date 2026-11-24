@@ -8,14 +8,15 @@
     <style>
         /* Scoped Enhancements for Property Details Page */
         .details-hero {
-            min-height: 290px;
+            padding: 44px 0 48px;
         }
 
         .details-hero-content {
-            padding: 42px 0 36px;
+            padding: 0;
         }
 
         .details-hero-content h1 {
+            color: var(--white);
             font-size: clamp(28px, 3.8vw, 44px);
             line-height: 1.2;
             letter-spacing: -1.2px;
@@ -746,6 +747,62 @@
             transform: translateY(-1px);
         }
 
+        .btn-send-inquiry:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .inquiry-feedback-alert {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .inquiry-feedback-alert.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+
+        .inquiry-feedback-alert.error {
+            background: #fdf2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+        .inquiry-auth-prompt {
+            background: #fbfdfc;
+            border: 1px dashed #d1ded7;
+            border-radius: 10px;
+            padding: 24px;
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        .inquiry-auth-prompt p {
+            margin: 0;
+            font-size: 13px;
+            color: #587364;
+            line-height: 1.6;
+        }
+
+        .inquiry-auth-prompt a {
+            color: #315e49;
+            font-weight: 700;
+            text-decoration: underline;
+        }
+
+        .inquiry-auth-prompt a:hover {
+            color: #142b3b;
+        }
+
         /* Dynamic Loading, Error and Missing States */
         @keyframes spin {
             to { transform: rotate(360deg); }
@@ -864,37 +921,114 @@
 </head>
 <body class="property-details-body">
 
-    <!-- HERO HEADER & NAVBAR -->
-    <header class="hero details-hero">
-        <nav class="navbar">
-            <a class="brand" href="{{ url_for('home') }}">
-                <span class="brand-icon">E</span>
-                <span>estate<span class="brand-light">one</span></span>
+    <!-- =====================================================================
+         NAVIGATION BAR (.navbar)
+    ====================================================================== -->
+    <header class="navbar" id="top">
+        <div class="container navbar-inner">
+            <a href="{{ url_for('home') }}" class="brand" aria-label="EstateOne Home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                        <path d="M3 10.5L12 3L21 10.5V20C21 20.5523 20.5523 21 20 21H14.5V14.5H9.5V21H4C3.44772 21 3 20.5523 3 20V10.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <span class="brand-text">Estate<span>One</span></span>
             </a>
 
-            <div class="nav-actions">
-                <a href="{{ url_for('home') }}" class="nav-link">
-                    ← Back to listings
-                </a>
+            <button
+                type="button"
+                class="nav-toggle"
+                id="navToggle"
+                aria-label="Toggle navigation menu"
+                aria-expanded="false"
+                aria-controls="navMenu"
+            >
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
 
-                {% if session.get('user_id') %}
-                    <a href="{{ url_for('logout') }}" class="nav-link">Logout</a>
-                {% else %}
-                    <a href="{{ url_for('login') }}" class="nav-link">Login</a>
-                    <a href="{{ url_for('register') }}" class="nav-link nav-register">Register</a>
-                {% endif %}
+            <nav class="nav-menu" id="navMenu" aria-label="Primary Navigation">
+                <ul class="nav-links">
+                    <li>
+                        <a href="{{ url_for('home') }}" class="nav-link">Explore Properties</a>
+                    </li>
+                    {% if session.get('role') == 'Agent' %}
+                    <li>
+                        <a href="{{ url_for('add_property') }}" class="nav-link">List Property</a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('update_listing_price') }}" class="nav-link">Update Price</a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('agent_inquiries') }}" class="nav-link">Inquiries</a>
+                    </li>
+                    {% endif %}
+                    {% if session.get('role') == 'Admin' %}
+                    <li>
+                        <a href="{{ url_for('admin_dashboard') }}" class="nav-link">Admin Portal</a>
+                    </li>
+                    {% endif %}
+                </ul>
+
+                <div class="nav-actions">
+                    {% if session.get('user_id') %}
+                        <div class="user-pill" title="Signed in user">
+                            <span class="user-pill-dot"></span>
+                            <span class="user-pill-name">{{ session.get('name', 'Member') }}</span>
+                            {% if session.get('role') %}
+                                <span class="user-pill-role">{{ session.get('role') }}</span>
+                            {% endif %}
+                        </div>
+                        <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm">
+                            Logout
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn-ghost-light btn-sm">
+                            Sign In
+                        </a>
+                        <a href="{{ url_for('register') }}" class="btn btn-mint btn-sm">
+                            Get Started
+                        </a>
+                    {% endif %}
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- FLASH MESSAGES (.flash-container) -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-container">
+                <div class="container">
+                    {% for category, message in messages %}
+                        <div class="flash-alert flash-{{ category }}" role="alert">
+                            <div class="flash-content">
+                                <span class="flash-badge">{{ category }}</span>
+                                <span>{{ message }}</span>
+                            </div>
+                            <button type="button" class="flash-close" onclick="this.parentElement.remove()" aria-label="Close message">&times;</button>
+                        </div>
+                    {% endfor %}
+                </div>
             </div>
-        </nav>
+        {% endif %}
+    {% endwith %}
 
-        <div class="hero-content details-hero-content">
-            <span class="eyebrow">
-                <span class="eyebrow-dot"></span>
-                DISCOVER YOUR NEXT ADDRESS
-            </span>
-            <h1 id="heroPropertyTitle">Loading Property Details...</h1>
-            <p class="hero-description" id="heroPropertyDesc">
-                Explore verified specifications, high-resolution photo gallery, and advisor representation.
-            </p>
+    <!-- HERO SECTION (.hero) -->
+    <header class="hero details-hero">
+        <div class="hero-backdrop" aria-hidden="true"></div>
+        <div class="container hero-inner">
+            <div class="hero-content details-hero-content">
+                <span class="eyebrow">
+                    <span class="eyebrow-dot"></span>
+                    DISCOVER YOUR NEXT ADDRESS
+                </span>
+                <h1 id="heroPropertyTitle" class="hero-title">Loading Property Details...</h1>
+                <p class="hero-description" id="heroPropertyDesc">
+                    Explore verified specifications, high-resolution photo gallery, and advisor representation.
+                </p>
+            </div>
         </div>
     </header>
 
@@ -1157,29 +1291,23 @@
                             </p>
                         </div>
 
-                        <form id="inquiryForm" method="POST" action="#">
+                        {% if session.get('user_id') and session.get('role') == 'Buyer' %}
+                        <!-- Feedback Alert Box -->
+                        <div id="inquiryFeedback" class="inquiry-feedback-alert" style="display: none;" role="alert" aria-live="polite">
+                            <span id="inquiryFeedbackIcon"></span>
+                            <span id="inquiryFeedbackText"></span>
+                        </div>
+
+                        <form id="inquiryForm" novalidate>
                             <div class="inquiry-form-fields">
                                 <div class="inquiry-input-group">
-                                    <label for="inquiry_user_name">YOUR FULL NAME *</label>
-                                    <input
-                                        type="text"
-                                        id="inquiry_user_name"
-                                        name="user_name"
-                                        placeholder="e.g. Rahul Sharma"
-                                        maxlength="100"
-                                        required
-                                    >
-                                </div>
-
-                                <div class="inquiry-input-group">
-                                    <label for="inquiry_phone">CONTACT PHONE NUMBER *</label>
+                                    <label for="inquiry_phone">CONTACT PHONE NUMBER (OPTIONAL)</label>
                                     <input
                                         type="tel"
                                         id="inquiry_phone"
                                         name="phone"
                                         placeholder="e.g. +91 98765 43210"
-                                        maxlength="20"
-                                        required
+                                        maxlength="25"
                                     >
                                 </div>
 
@@ -1188,11 +1316,12 @@
                                     <textarea
                                         id="inquiry_message"
                                         name="message"
-                                        placeholder="Hello, I am interested in this listing. Please share more details and availability for a visit."
+                                        placeholder="I am interested"
                                         rows="4"
-                                        maxlength="255"
+                                        minlength="5"
+                                        maxlength="1000"
                                         required
-                                    ></textarea>
+                                    >I am interested</textarea>
                                 </div>
 
                                 <button type="submit" class="btn-send-inquiry" id="inquirySubmitBtn">
@@ -1200,6 +1329,15 @@
                                 </button>
                             </div>
                         </form>
+                        {% elif not session.get('user_id') %}
+                        <div class="inquiry-auth-prompt">
+                            <p>Please <a href="{{ url_for('login') }}">Sign In as a Buyer</a> to submit an inquiry directly to the listing advisor.</p>
+                        </div>
+                        {% else %}
+                        <div class="inquiry-auth-prompt">
+                            <p>You are signed in as an <strong>{{ session.get('role') }}</strong>. Inquiry submission is reserved for registered Buyers.</p>
+                        </div>
+                        {% endif %}
                     </div>
 
                 </div>
@@ -1289,6 +1427,10 @@
     <script type="module">
         import { getPropertyDetails } from "{{ url_for('static', filename='js/properties.js') }}";
         import { getImageUrl } from "{{ url_for('static', filename='js/images.js') }}";
+        import { submitInquiry } from "{{ url_for('static', filename='js/inquiries.js') }}";
+
+        // Current Property State
+        let currentPropertyId = null;
 
         // Element References
         const pageTitle = document.getElementById("pageTitle");
@@ -1335,8 +1477,13 @@
         const locationAddress = document.getElementById("locationAddress");
 
         const inquiryAgentName = document.getElementById("inquiryAgentName");
-        const inquiryMessage = document.getElementById("inquiryMessage");
         const inquiryForm = document.getElementById("inquiryForm");
+        const inquiryPhone = document.getElementById("inquiry_phone");
+        const inquiryMessage = document.getElementById("inquiry_message");
+        const inquirySubmitBtn = document.getElementById("inquirySubmitBtn");
+        const inquiryFeedback = document.getElementById("inquiryFeedback");
+        const inquiryFeedbackIcon = document.getElementById("inquiryFeedbackIcon");
+        const inquiryFeedbackText = document.getElementById("inquiryFeedbackText");
 
         const agentAvatar = document.getElementById("agentAvatar");
         const agentNameEl = document.getElementById("agentName");
@@ -1346,6 +1493,22 @@
         const agentEmailRow = document.getElementById("agentEmailRow");
         const agentEmailLink = document.getElementById("agentEmailLink");
         const btnCallAgent = document.getElementById("btnCallAgent");
+
+        function showInquiryFeedback(type, message) {
+            if (!inquiryFeedback || !inquiryFeedbackText) return;
+            inquiryFeedback.className = `inquiry-feedback-alert ${type}`;
+            if (inquiryFeedbackIcon) {
+                inquiryFeedbackIcon.textContent = type === 'success' ? '✓' : '⚠';
+            }
+            inquiryFeedbackText.textContent = message;
+            inquiryFeedback.style.display = 'flex';
+        }
+
+        function hideInquiryFeedback() {
+            if (inquiryFeedback) {
+                inquiryFeedback.style.display = 'none';
+            }
+        }
 
         function escapeHtml(str) {
             if (str === undefined || str === null) return '';
@@ -1665,13 +1828,12 @@
                 }
             }
 
-            // Inquiry Form customization
+            currentPropertyId = propId;
+
+            // Inquiry Form default message
             const inquiryMsgEl = document.getElementById("inquiry_message");
-            if (inquiryMsgEl) {
-                inquiryMsgEl.placeholder = `Hello, I am interested in property #${propId} (${title}) in ${city}. Please share more details and availability for a visit.`;
-            }
-            if (inquiryForm) {
-                inquiryForm.action = `/property/${encodeURIComponent(propId)}`;
+            if (inquiryMsgEl && !inquiryMsgEl.value) {
+                inquiryMsgEl.value = "I am interested";
             }
         }
 
@@ -1718,6 +1880,7 @@
                 return;
             }
 
+            currentPropertyId = propertyId;
             showLoading();
 
             try {
@@ -1746,6 +1909,88 @@
 
         if (retryDetailsBtn) {
             retryDetailsBtn.addEventListener('click', loadPropertyDetails);
+        }
+
+        // Connect Inquiry Form Submit Event
+        if (inquiryForm) {
+            inquiryForm.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                hideInquiryFeedback();
+
+                const propId = currentPropertyId || getPropertyIdFromUrl();
+                if (!propId) {
+                    showInquiryFeedback("error", "Unable to determine the target property. Please refresh the page and try again.");
+                    return;
+                }
+
+                const msgValue = inquiryMessage ? inquiryMessage.value.trim() : "";
+                const phoneValue = inquiryPhone ? inquiryPhone.value.trim() : "";
+
+                if (!msgValue) {
+                    showInquiryFeedback("error", "Please enter your inquiry message.");
+                    if (inquiryMessage) inquiryMessage.focus();
+                    return;
+                }
+
+                if (msgValue.length < 5) {
+                    showInquiryFeedback("error", "Your inquiry message must be at least 5 characters long.");
+                    if (inquiryMessage) inquiryMessage.focus();
+                    return;
+                }
+
+                if (msgValue.length > 1000) {
+                    showInquiryFeedback("error", "Your inquiry message cannot exceed 1000 characters.");
+                    if (inquiryMessage) inquiryMessage.focus();
+                    return;
+                }
+
+                const payload = {
+                    property_id: propId,
+                    message: msgValue
+                };
+                if (phoneValue) {
+                    payload.phone = phoneValue;
+                }
+
+                if (inquirySubmitBtn) {
+                    inquirySubmitBtn.disabled = true;
+                    inquirySubmitBtn.textContent = "Sending Inquiry...";
+                }
+
+                try {
+                    const result = await submitInquiry(payload);
+                    showInquiryFeedback("success", (result && result.message) || "Your inquiry has been sent successfully! The advisor will contact you soon.");
+                    if (inquiryForm.reset) {
+                        inquiryForm.reset();
+                    }
+                } catch (err) {
+                    console.error("Error submitting inquiry:", err);
+                    const errorMessage = err.message || (err.data && err.data.message) || "Failed to send inquiry. Please check your connection and try again.";
+                    showInquiryFeedback("error", errorMessage);
+                } finally {
+                    if (inquirySubmitBtn) {
+                        inquirySubmitBtn.disabled = false;
+                        inquirySubmitBtn.textContent = "Submit Property Inquiry →";
+                    }
+                }
+            });
+        }
+
+        // Mobile navigation drawer toggle
+        const navToggle = document.getElementById("navToggle");
+        const navMenu = document.getElementById("navMenu");
+        if (navToggle && navMenu) {
+            navToggle.addEventListener("click", function () {
+                const isOpen = navMenu.classList.toggle("is-open");
+                navToggle.setAttribute("aria-expanded", String(isOpen));
+            });
+
+            navMenu.querySelectorAll("a").forEach(function (link) {
+                link.addEventListener("click", function () {
+                    navMenu.classList.remove("is-open");
+                    navToggle.setAttribute("aria-expanded", "false");
+                });
+            });
         }
 
         // Initialize on page load

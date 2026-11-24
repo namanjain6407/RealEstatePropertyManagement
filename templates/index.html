@@ -12,9 +12,9 @@
   />
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3.1" />
   <style>
-    @media (min-width: 1080px) {
-      .search-form-5cols {
-        grid-template-columns: 1.15fr 0.95fr 1fr 1fr 0.85fr 150px !important;
+    @media (min-width: 960px) {
+      .search-form-4cols {
+        grid-template-columns: 1.35fr 1.1fr 1fr 180px !important;
       }
     }
     @keyframes spin {
@@ -70,12 +70,22 @@
           <li>
             <a href="{{ url_for('home') }}" class="nav-link active">Explore Properties</a>
           </li>
+          {% if session.get('role') == 'Agent' %}
           <li>
             <a href="{{ url_for('add_property') }}" class="nav-link">List Property</a>
           </li>
           <li>
             <a href="{{ url_for('update_listing_price') }}" class="nav-link">Update Price</a>
           </li>
+          <li>
+            <a href="{{ url_for('agent_inquiries') }}" class="nav-link">Inquiries</a>
+          </li>
+          {% endif %}
+          {% if session.get('role') == 'Admin' %}
+          <li>
+            <a href="{{ url_for('admin_dashboard') }}" class="nav-link">Admin Portal</a>
+          </li>
+          {% endif %}
         </ul>
 
         <div class="nav-actions">
@@ -172,14 +182,14 @@
         <div class="search-header">
           <div>
             <h2>Find Your Next Address</h2>
-            <p>Filter live inventory by city, listing type, budget range, or room configuration</p>
+            <p>Filter live inventory by city, listing type, or room configuration</p>
           </div>
           <button type="button" id="resetFiltersLink" class="reset-link" style="display: none; background: none; border: none; cursor: pointer;">
             Reset Filters &times;
           </button>
         </div>
 
-        <form id="searchForm" class="search-form search-form-5cols" novalidate>
+        <form id="searchForm" class="search-form search-form-4cols" novalidate>
           <div class="search-field">
             <label for="searchCity">Location / City</label>
             <div class="input-with-icon">
@@ -208,40 +218,6 @@
                 <option value="Sale">For Sale</option>
                 <option value="Rent">For Rent</option>
               </select>
-            </div>
-          </div>
-
-          <div class="search-field">
-            <label for="searchMinBudget">Min Budget (INR)</label>
-            <div class="input-with-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M6 4H18M6 9H18M6 14L14.5 21M6 14H10.5C13.2614 14 15.5 11.7614 15.5 9C15.5 6.23858 13.2614 4 10.5 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <input
-                type="number"
-                id="searchMinBudget"
-                name="minimum_budget"
-                min="0"
-                step="any"
-                placeholder="Min ₹"
-              />
-            </div>
-          </div>
-
-          <div class="search-field">
-            <label for="searchMaxBudget">Max Budget (INR)</label>
-            <div class="input-with-icon">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M6 4H18M6 9H18M6 14L14.5 21M6 14H10.5C13.2614 14 15.5 11.7614 15.5 9C15.5 6.23858 13.2614 4 10.5 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              <input
-                type="number"
-                id="searchMaxBudget"
-                name="maximum_budget"
-                min="0"
-                step="any"
-                placeholder="Max ₹"
-              />
             </div>
           </div>
 
@@ -289,9 +265,11 @@
 
         <div class="section-actions" id="sectionActions">
           <div id="filterChipsContainer" style="display: inline-flex; gap: 8px; flex-wrap: wrap;"></div>
+          {% if session.get('role') == 'Agent' %}
           <a href="{{ url_for('add_property') }}" class="btn btn-outline-navy btn-sm">
             + Post New Listing
           </a>
+          {% endif %}
         </div>
       </div>
 
@@ -339,15 +317,17 @@
         </div>
         <h3>No Properties Match Your Current Filters</h3>
         <p>
-          Try widening your budget range, adjusting the room count, or clearing your city filter to browse all available luxury listings.
+          Try adjusting the room count, changing the listing type, or clearing your city filter to browse all available luxury listings.
         </p>
         <div class="empty-state-actions">
           <button type="button" id="resetFiltersBtn" class="btn btn-navy">
             Show All Properties
           </button>
+          {% if session.get('role') == 'Agent' %}
           <a href="{{ url_for('add_property') }}" class="btn btn-outline-navy">
             List a Property
           </a>
+          {% endif %}
         </div>
       </div>
 
@@ -510,8 +490,6 @@
     const searchForm = document.getElementById("searchForm");
     const searchCity = document.getElementById("searchCity");
     const searchListingType = document.getElementById("searchListingType");
-    const searchMinBudget = document.getElementById("searchMinBudget");
-    const searchMaxBudget = document.getElementById("searchMaxBudget");
     const searchRooms = document.getElementById("searchRooms");
     const searchSubmitBtn = document.getElementById("searchSubmitBtn");
     const resetFiltersLink = document.getElementById("resetFiltersLink");
@@ -809,20 +787,6 @@
         chip.innerHTML = `Type: <strong>For ${escapeHtml(filters.listing_type)}</strong>`;
         filterChipsContainer.appendChild(chip);
       }
-      if (filters.minimum_budget) {
-        const minNum = Number(filters.minimum_budget);
-        const chip = document.createElement('span');
-        chip.className = 'filter-chip';
-        chip.innerHTML = `Min: <strong>₹${minNum.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</strong>`;
-        filterChipsContainer.appendChild(chip);
-      }
-      if (filters.maximum_budget) {
-        const maxNum = Number(filters.maximum_budget);
-        const chip = document.createElement('span');
-        chip.className = 'filter-chip';
-        chip.innerHTML = `Max: <strong>₹${maxNum.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</strong>`;
-        filterChipsContainer.appendChild(chip);
-      }
       if (filters.rooms) {
         const chip = document.createElement('span');
         chip.className = 'filter-chip';
@@ -835,14 +799,10 @@
       const filters = {};
       const city = searchCity ? searchCity.value.trim() : '';
       const listingType = searchListingType ? searchListingType.value.trim() : '';
-      const minBudget = searchMinBudget ? searchMinBudget.value.trim() : '';
-      const maxBudget = searchMaxBudget ? searchMaxBudget.value.trim() : '';
       const rooms = searchRooms ? searchRooms.value.trim() : '';
 
       if (city) filters.city = city;
       if (listingType) filters.listing_type = listingType;
-      if (minBudget) filters.minimum_budget = minBudget;
-      if (maxBudget) filters.maximum_budget = maxBudget;
       if (rooms) filters.rooms = rooms;
 
       return filters;
@@ -873,18 +833,6 @@
       if (listingType && (listingType === 'Sale' || listingType === 'Rent')) {
         filters.listing_type = listingType;
         if (searchListingType) searchListingType.value = filters.listing_type;
-      }
-
-      const minBudget = params.get('minimum_budget');
-      if (minBudget && minBudget.trim()) {
-        filters.minimum_budget = minBudget.trim();
-        if (searchMinBudget) searchMinBudget.value = filters.minimum_budget;
-      }
-
-      const maxBudget = params.get('maximum_budget') || params.get('max_budget');
-      if (maxBudget && maxBudget.trim()) {
-        filters.maximum_budget = maxBudget.trim();
-        if (searchMaxBudget) searchMaxBudget.value = filters.maximum_budget;
       }
 
       const rooms = params.get('rooms');
@@ -926,8 +874,6 @@
       if (searchForm) searchForm.reset();
       if (searchCity) searchCity.value = '';
       if (searchListingType) searchListingType.value = '';
-      if (searchMinBudget) searchMinBudget.value = '';
-      if (searchMaxBudget) searchMaxBudget.value = '';
       if (searchRooms) searchRooms.value = '';
 
       syncUrlWithFilters({});
@@ -939,13 +885,6 @@
       searchForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const filters = getActiveFiltersFromForm();
-
-        if (filters.minimum_budget && filters.maximum_budget) {
-          if (Number(filters.minimum_budget) > Number(filters.maximum_budget)) {
-            alert('Minimum budget cannot exceed maximum budget.');
-            return;
-          }
-        }
 
         syncUrlWithFilters(filters);
         fetchAndRenderListings(filters);

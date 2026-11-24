@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Update Listing Price | EstateOne Property Management</title>
+  <title>Manage &amp; Update Property | EstateOne Property Management</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -12,6 +12,295 @@
   />
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
   <link rel="stylesheet" href="{{ url_for('static', filename='update_property.css') }}" />
+  <style>
+    /* Scoped UI styles for interactive Agent Property Management */
+    .agent-guard-banner {
+      background: #FFF4F2;
+      border: 1px solid #FADBD8;
+      border-radius: var(--radius-md);
+      padding: 24px;
+      margin: 30px auto;
+      text-align: center;
+      max-width: 600px;
+    }
+    .agent-guard-banner h2 {
+      color: #900C3F;
+      margin-bottom: 8px;
+      font-size: 1.25rem;
+    }
+    .agent-guard-banner p {
+      color: #555;
+      font-size: 0.95rem;
+      margin-bottom: 16px;
+    }
+
+    /* Feedback Alerts */
+    .feedback-alert {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 24px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .feedback-alert.show {
+      display: flex;
+    }
+    .feedback-alert.success {
+      background-color: rgba(183, 228, 199, 0.25);
+      border: 1px solid var(--forest-green);
+      color: #1b4d36;
+    }
+    .feedback-alert.error {
+      background-color: #FDEDEC;
+      border: 1px solid #E74C3C;
+      color: #922B21;
+    }
+    .feedback-alert.info {
+      background-color: #EBF5FB;
+      border: 1px solid #3498DB;
+      color: #1B4F72;
+    }
+
+    /* Property Selection Controls */
+    .property-select-wrap {
+      position: relative;
+    }
+    .property-select {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 0.95rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-color);
+      background-color: var(--white);
+      color: var(--navy-primary);
+      font-weight: 600;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e2433' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 16px;
+    }
+    .property-select:focus {
+      outline: none;
+      border-color: var(--forest-green);
+      box-shadow: 0 0 0 3px rgba(49, 94, 73, 0.12);
+    }
+
+    /* Selected Property Overview Badge / Card */
+    .selected-property-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-top: 18px;
+    }
+    .selected-property-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .selected-property-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--navy-primary);
+      margin: 0;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .status-badge.available {
+      background: rgba(183, 228, 199, 0.3);
+      color: var(--forest-green);
+      border: 1px solid rgba(49, 94, 73, 0.2);
+    }
+    .status-badge.contract {
+      background: #FEF9E7;
+      color: #B7950B;
+      border: 1px solid #F9E79F;
+    }
+    .status-badge.sold {
+      background: #EAEDED;
+      color: #5D6D7E;
+      border: 1px solid #D5D8DC;
+    }
+
+    .selected-property-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      font-size: 0.85rem;
+    }
+    .prop-stat-label {
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 2px;
+    }
+    .prop-stat-val {
+      font-weight: 700;
+      color: var(--navy-primary);
+    }
+
+    /* Danger / Sold Zone */
+    .danger-zone {
+      margin-top: 32px;
+      padding: 22px;
+      border-radius: var(--radius-md);
+      background: #FDFEFE;
+      border: 1.5px dashed #E74C3C;
+    }
+    .danger-zone-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .danger-zone-head h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: #922B21;
+      font-weight: 800;
+    }
+    .danger-zone p {
+      font-size: 0.86rem;
+      color: #666;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    /* Action Buttons */
+    .btn-sold {
+      background-color: #C0392B;
+      color: var(--white);
+      border: none;
+      padding: 11px 20px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .btn-sold:hover:not(:disabled) {
+      background-color: #A93226;
+    }
+    .btn-sold:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-contract {
+      background-color: #D4AC0D;
+      color: var(--navy-deep);
+      border: none;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .btn-contract:hover:not(:disabled) {
+      background-color: #B7950B;
+    }
+    .btn-contract:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .action-group-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Confirmation Modal */
+    .confirm-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 25, 36, 0.7);
+      backdrop-filter: blur(3px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .confirm-modal-overlay.open {
+      display: flex;
+    }
+    .confirm-modal-box {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      max-width: 480px;
+      width: 100%;
+      padding: 32px;
+      box-shadow: var(--shadow-card);
+      text-align: center;
+    }
+    .modal-icon-warn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #FDEDEC;
+      color: #C0392B;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .confirm-modal-box h3 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--navy-primary);
+      margin-bottom: 10px;
+    }
+    .confirm-modal-box p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+    .confirm-modal-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    /* Empty and Loading States */
+    .state-panel {
+      padding: 40px 20px;
+      text-align: center;
+    }
+    .state-panel-spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid rgba(49, 94, 73, 0.15);
+      border-top-color: var(--forest-green);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
 </head>
 <body>
   <!-- =====================================================================
@@ -46,12 +335,22 @@
           <li>
             <a href="{{ url_for('home') }}" class="nav-link">Explore Properties</a>
           </li>
+          {% if session.get('role') == 'Agent' %}
           <li>
             <a href="{{ url_for('add_property') }}" class="nav-link">List Property</a>
           </li>
           <li>
             <a href="{{ url_for('update_listing_price') }}" class="nav-link active">Update Price</a>
           </li>
+          <li>
+            <a href="{{ url_for('agent_inquiries') }}" class="nav-link">Inquiries</a>
+          </li>
+          {% endif %}
+          {% if session.get('role') == 'Admin' %}
+          <li>
+            <a href="{{ url_for('admin_dashboard') }}" class="nav-link">Admin Portal</a>
+          </li>
+          {% endif %}
         </ul>
 
         <div class="nav-actions">
@@ -116,157 +415,268 @@
         <nav class="breadcrumb" aria-label="Breadcrumb">
           <a href="{{ url_for('home') }}">Marketplace</a>
           <span aria-hidden="true">/</span>
-          <span>Update Listing Price</span>
+          <span>Property Management</span>
         </nav>
-        <h1>Update Property Valuation</h1>
+        <h1>Manage &amp; Update Properties</h1>
         <p>
-          Modify the active asking or rental price for any available listing in the EstateOne portfolio using its unique Property ID.
+          Update pricing, change availability status to Under Contract, or mark your listings as Sold in the EstateOne portfolio.
         </p>
       </div>
 
       <div class="status-pill-box">
         <span class="status-dot"></span>
         <div>
-          <span class="status-pill-label">Target Listing Status</span>
-          <strong>Available Inventory Only</strong>
+          <span class="status-pill-label">Portal Access Scope</span>
+          <strong>Agent Inventory Only</strong>
         </div>
       </div>
     </div>
   </section>
 
   <!-- =====================================================================
-       MAIN PROPERTY PRICE UPDATE WORKSPACE
+       MAIN PROPERTY UPDATE WORKSPACE
   ====================================================================== -->
   <main class="manage-workspace">
-    <div class="container manage-grid">
-      <!-- Left Column: Form Card (Preserves exact action, method, and inputs: property_id, price) -->
-      <section class="manage-card">
-        <form action="{{ url_for('update_listing_price') }}" method="POST" class="manage-form">
-          <!-- Section 1: Property Identification -->
-          <div class="form-section">
-            <div class="form-section-head">
-              <span class="step-badge">01</span>
-              <div>
-                <h2>Property Identification</h2>
-                <p>Specify the numeric Property ID of the active listing you wish to reprice.</p>
-              </div>
-            </div>
+    <div class="container">
 
-            <div class="form-group">
-              <label for="property_id">Property ID <span class="required-star">*</span></label>
-              <div class="input-with-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M4 9H20M4 15H20M10 3L8 21M16 3L14 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                </svg>
-                <input
-                  type="number"
-                  id="property_id"
-                  name="property_id"
-                  min="1"
-                  step="1"
-                  placeholder="e.g. 1"
-                  required
-                />
-              </div>
-              <small class="field-hint">
-                Displayed in the bottom-right corner of every property card on the homepage (e.g., <strong>ID #1</strong>).
-              </small>
-            </div>
-          </div>
-
-          <!-- Section 2: Updated Valuation & Status Scope -->
-          <div class="form-section">
-            <div class="form-section-head">
-              <span class="step-badge">02</span>
-              <div>
-                <h2>New Price &amp; Listing Scope</h2>
-                <p>Enter the revised sale or monthly rental price in Indian Rupees (INR).</p>
-              </div>
-            </div>
-
-            <div class="form-row-split">
-              <div class="form-group">
-                <label for="price">Updated Listing Price (INR) <span class="required-star">*</span></label>
-                <div class="input-with-icon">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M6 4H18M6 9H18M6 14L14.5 21M6 14H10.5C13.2614 14 15.5 11.7614 15.5 9C15.5 6.23858 13.2614 4 10.5 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                  <input
-                    type="number"
-                    id="price"
-                    name="price"
-                    min="0.01"
-                    max="9999999999.99"
-                    step="0.01"
-                    placeholder="e.g. 29500000"
-                    required
-                  />
-                </div>
-                <small class="field-hint" id="pricePreviewText">
-                  Formatted preview: <strong>—</strong>
-                </small>
-              </div>
-
-              <div class="form-group">
-                <label>Applicable Listing Status</label>
-                <div class="readonly-status-card" aria-label="Listing status constraint">
-                  <span class="status-tag">Available</span>
-                  <p>Only properties currently marked <strong>Available</strong> can be repriced.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Action Buttons -->
-          <div class="form-actions-bar">
-            <a href="{{ url_for('home') }}" class="btn btn-outline-navy btn-lg">
-              Cancel
-            </a>
-            <button type="submit" class="btn btn-navy btn-lg">
-              Save Changes
-            </button>
-          </div>
-        </form>
-      </section>
-
-      <!-- Right Column: Guidelines & Validation Card -->
-      <aside class="manage-sidebar">
-        <div class="guide-card">
-          <div class="guide-card-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
-              <path d="M12 8V12M12 16H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <h3>Pricing &amp; Validation Rules</h3>
-          <p class="guide-intro">
-            To maintain accurate marketplace records, price updates follow these verification checks:
+      <!-- AGENT ROLE ACCESS GUARD (Client-side Check) -->
+      {% if session.get('role') != 'Agent' %}
+        <div class="agent-guard-banner">
+          <h2>Agent Portal Restricted</h2>
+          <p>
+            You are signed in as <strong>{{ session.get('role', 'Visitor') }}</strong>. Listing price updates and inventory status management are reserved exclusively for approved EstateOne Agents.
           </p>
-
-          <ul class="guide-list">
-            <li>
-              <strong>Valid Property ID</strong>
-              <span>Must correspond to an existing positive integer Property ID in the catalog.</span>
-            </li>
-            <li>
-              <strong>Active Availability</strong>
-              <span>Listings that are already sold, rented, or inactive cannot be modified here.</span>
-            </li>
-            <li>
-              <strong>Currency Precision</strong>
-              <span>Must be greater than ₹0, below ₹1,000 Cr, and contain at most 2 decimal places.</span>
-            </li>
-          </ul>
-
-          <div class="guide-footer">
-            <a href="{{ url_for('home') }}" class="guide-link">
-              View All Property IDs on Homepage &rarr;
-            </a>
+          <div style="display: flex; gap: 10px; justify-content: center;">
+            <a href="{{ url_for('home') }}" class="btn btn-navy">Browse Marketplace</a>
+            {% if not session.get('user_id') %}
+              <a href="{{ url_for('login') }}" class="btn btn-outline-navy">Sign In as Agent</a>
+            {% endif %}
           </div>
         </div>
-      </aside>
+      {% else %}
+
+        <div class="manage-grid">
+          <!-- Left Column: Form Card -->
+          <section class="manage-card">
+
+            <!-- Real-time Feedback Banner -->
+            <div id="feedbackBanner" class="feedback-alert" role="alert" aria-live="polite">
+              <span id="feedbackIcon" style="font-size: 1.2rem;"></span>
+              <span id="feedbackText"></span>
+            </div>
+
+            <!-- Loading State for Properties -->
+            <div id="loadingState" class="state-panel">
+              <div class="state-panel-spinner"></div>
+              <h3 style="font-size: 1.1rem; color: var(--navy-primary); margin-bottom: 6px;">Loading Your Listings...</h3>
+              <p style="color: var(--text-muted); font-size: 0.9rem;">Connecting to EstateOne MongoDB property service.</p>
+            </div>
+
+            <!-- Empty Properties State -->
+            <div id="emptyState" class="state-panel" style="display: none;">
+              <div style="font-size: 2.2rem; margin-bottom: 12px;">🏠</div>
+              <h3 style="font-size: 1.15rem; color: var(--navy-primary); margin-bottom: 6px;">No Active Listings Found</h3>
+              <p style="color: var(--text-muted); font-size: 0.9rem; max-width: 420px; margin: 0 auto 18px;">
+                You currently do not have any properties listed under your Agent account. Create a new property listing first to manage its price and status.
+              </p>
+              <a href="{{ url_for('add_property') }}" class="btn btn-navy">
+                + Publish New Property
+              </a>
+            </div>
+
+            <!-- Form Content (Visible when properties exist) -->
+            <div id="manageFormWrap" style="display: none;">
+              <form id="updatePropertyForm" class="manage-form" novalidate>
+
+                <!-- Section 1: Property Selection -->
+                <div class="form-section">
+                  <div class="form-section-head">
+                    <span class="step-badge">01</span>
+                    <div>
+                      <h2>Select Property</h2>
+                      <p>Choose one of your assigned portfolio listings to adjust valuation or status.</p>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="propertySelect">Your Properties <span class="required-star">*</span></label>
+                    <div class="property-select-wrap">
+                      <select id="propertySelect" class="property-select" required>
+                        <option value="" disabled selected>— Choose a listing to manage —</option>
+                      </select>
+                    </div>
+                    <small class="field-hint">
+                      Only listings assigned to your Agent ID in MongoDB are shown.
+                    </small>
+                  </div>
+
+                  <!-- Selected Property Summary Card -->
+                  <div id="selectedPropertyCard" class="selected-property-card" style="display: none;">
+                    <div class="selected-property-header">
+                      <div>
+                        <h3 id="propCardTitle" class="selected-property-title">Listing Title</h3>
+                        <small id="propCardId" style="color: var(--text-muted); font-family: monospace; font-size: 0.8rem;"></small>
+                      </div>
+                      <span id="propCardStatus" class="status-badge available">Available</span>
+                    </div>
+
+                    <div class="selected-property-grid">
+                      <div>
+                        <div class="prop-stat-label">Current Price</div>
+                        <div id="propCardPrice" class="prop-stat-val">₹0</div>
+                      </div>
+                      <div>
+                        <div class="prop-stat-label">Property Type</div>
+                        <div id="propCardType" class="prop-stat-val">—</div>
+                      </div>
+                      <div>
+                        <div class="prop-stat-label">Location / City</div>
+                        <div id="propCardCity" class="prop-stat-val">—</div>
+                      </div>
+                      <div>
+                        <div class="prop-stat-label">Listing Type</div>
+                        <div id="propCardListingType" class="prop-stat-val">—</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Section 2: Revised Valuation -->
+                <div class="form-section" id="pricingSection">
+                  <div class="form-section-head">
+                    <span class="step-badge">02</span>
+                    <div>
+                      <h2>Update Listing Price</h2>
+                      <p>Enter the revised sale or monthly rental price in Indian Rupees (INR).</p>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="newPriceInput">Updated Listing Price (INR) <span class="required-star">*</span></label>
+                    <div class="input-with-icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M6 4H18M6 9H18M6 14L14.5 21M6 14H10.5C13.2614 14 15.5 11.7614 15.5 9C15.5 6.23858 13.2614 4 10.5 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      <input
+                        type="number"
+                        id="newPriceInput"
+                        name="new_price"
+                        min="1"
+                        step="any"
+                        placeholder="e.g. 8500000"
+                        required
+                      />
+                    </div>
+                    <small class="field-hint" id="pricePreviewText">
+                      Formatted preview: <strong>—</strong>
+                    </small>
+                  </div>
+
+                  <div class="action-group-row" style="margin-top: 16px;">
+                    <button type="button" id="savePriceBtn" class="btn btn-navy">
+                      Save New Price
+                    </button>
+                    <button type="button" id="markUnderContractBtn" class="btn-contract">
+                      Change Status to "Under Contract"
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Section 3: Final Disposition / Mark as Sold -->
+                <div class="danger-zone" id="soldSection">
+                  <div class="danger-zone-head">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C0392B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                      <line x1="12" y1="9" x2="12" y2="13"/>
+                      <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    <h3>Mark Listing as Sold</h3>
+                  </div>
+                  <p>
+                    Marking a listing as <strong>Sold</strong> permanently removes it from public marketplace search results. This action cannot be reversed from this portal.
+                  </p>
+                  <button type="button" id="markSoldBtn" class="btn-sold">
+                    Mark Property as Sold
+                  </button>
+                </div>
+
+              </form>
+            </div>
+          </section>
+
+          <!-- Right Column: Guidelines Card -->
+          <aside class="manage-sidebar">
+            <div class="guide-card">
+              <div class="guide-card-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M12 8V12M12 16H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h3>Pricing &amp; Lifecycle Rules</h3>
+              <p class="guide-intro">
+                EstateOne listing management enforces strict marketplace integrity rules:
+              </p>
+
+              <ul class="guide-list">
+                <li>
+                  <strong>Agent Ownership Constraint</strong>
+                  <span>You may only adjust listings that were published by your verified Agent profile.</span>
+                </li>
+                <li>
+                  <strong>Available vs Under Contract</strong>
+                  <span>Listings marked <em>Available</em> or <em>Under Contract</em> remain visible to buyers and can be repriced anytime.</span>
+                </li>
+                <li>
+                  <strong>Sold Listing Retention</strong>
+                  <span>Sold listings are permanently excluded from public searches but preserved in MongoDB for historical records.</span>
+                </li>
+                <li>
+                  <strong>Currency Precision</strong>
+                  <span>Prices must be finite positive numbers entered in Indian Rupees (INR).</span>
+                </li>
+              </ul>
+
+              <div class="guide-footer">
+                <a href="{{ url_for('home') }}" class="guide-link">
+                  View Public Listings on Homepage &rarr;
+                </a>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+      {% endif %}
+
     </div>
   </main>
+
+  <!-- =====================================================================
+       CONFIRMATION MODAL FOR MARK AS SOLD
+  ====================================================================== -->
+  <div id="confirmSoldModal" class="confirm-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="confirm-modal-box">
+      <div class="modal-icon-warn">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <h3 id="modalTitle">Mark Listing as Sold?</h3>
+      <p id="modalDesc">
+        Are you sure you want to mark this property as <strong>Sold</strong>? It will immediately be delisted from public search results and cannot be updated again.
+      </p>
+      <div class="confirm-modal-actions">
+        <button type="button" id="cancelSoldBtn" class="btn btn-outline-navy">
+          Keep Active
+        </button>
+        <button type="button" id="confirmSoldBtn" class="btn-sold">
+          Yes, Mark as Sold
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- =====================================================================
        SHARED MULTI-COLUMN FOOTER
@@ -326,38 +736,327 @@
     </div>
   </footer>
 
-  <script>
-    (function () {
-      // Mobile navigation toggle
-      const toggle = document.getElementById("navToggle");
-      const menu = document.getElementById("navMenu");
-      if (toggle && menu) {
-        toggle.addEventListener("click", function () {
-          const isOpen = menu.classList.toggle("is-open");
-          toggle.setAttribute("aria-expanded", String(isOpen));
-        });
+  <!-- =====================================================================
+       CLIENT-SIDE API INTEGRATION SCRIPT (ES MODULE)
+  ====================================================================== -->
+  <script type="module">
+    import {
+      getAgentProperties,
+      updatePropertyPrice,
+      markPropertySold
+    } from "{{ url_for('static', filename='js/properties.js') }}";
+
+    // Mobile navigation toggle
+    const toggle = document.getElementById("navToggle");
+    const menu = document.getElementById("navMenu");
+    if (toggle && menu) {
+      toggle.addEventListener("click", function () {
+        const isOpen = menu.classList.toggle("is-open");
+        toggle.setAttribute("aria-expanded", String(isOpen));
+      });
+    }
+
+    // Currency formatter
+    const inrFormatter = new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 0
+    });
+
+    // DOM references
+    const loadingState = document.getElementById("loadingState");
+    const emptyState = document.getElementById("emptyState");
+    const manageFormWrap = document.getElementById("manageFormWrap");
+    const propertySelect = document.getElementById("propertySelect");
+
+    const feedbackBanner = document.getElementById("feedbackBanner");
+    const feedbackIcon = document.getElementById("feedbackIcon");
+    const feedbackText = document.getElementById("feedbackText");
+
+    const selectedPropertyCard = document.getElementById("selectedPropertyCard");
+    const propCardTitle = document.getElementById("propCardTitle");
+    const propCardId = document.getElementById("propCardId");
+    const propCardStatus = document.getElementById("propCardStatus");
+    const propCardPrice = document.getElementById("propCardPrice");
+    const propCardType = document.getElementById("propCardType");
+    const propCardCity = document.getElementById("propCardCity");
+    const propCardListingType = document.getElementById("propCardListingType");
+
+    const newPriceInput = document.getElementById("newPriceInput");
+    const pricePreviewText = document.getElementById("pricePreviewText");
+    const savePriceBtn = document.getElementById("savePriceBtn");
+    const markUnderContractBtn = document.getElementById("markUnderContractBtn");
+    const markSoldBtn = document.getElementById("markSoldBtn");
+
+    const pricingSection = document.getElementById("pricingSection");
+    const soldSection = document.getElementById("soldSection");
+
+    const confirmSoldModal = document.getElementById("confirmSoldModal");
+    const cancelSoldBtn = document.getElementById("cancelSoldBtn");
+    const confirmSoldBtn = document.getElementById("confirmSoldBtn");
+
+    // Local state
+    let agentProperties = [];
+    let currentSelectedProperty = null;
+
+    function showFeedback(message, type = "info") {
+      if (!feedbackBanner) return;
+      feedbackBanner.className = `feedback-alert show ${type}`;
+      feedbackText.textContent = message;
+
+      if (type === "success") {
+        feedbackIcon.textContent = "✓";
+      } else if (type === "error") {
+        feedbackIcon.textContent = "✕";
+      } else {
+        feedbackIcon.textContent = "ℹ";
       }
 
-      // Live INR formatted preview as user types a price
-      const priceInput = document.getElementById("price");
-      const previewEl = document.getElementById("pricePreviewText");
-      if (priceInput && previewEl) {
-        const formatter = new Intl.NumberFormat("en-IN", {
-          style: "currency",
-          currency: "INR",
-          maximumFractionDigits: 2
-        });
+      feedbackBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
 
-        priceInput.addEventListener("input", function () {
-          const val = parseFloat(priceInput.value);
-          if (!isNaN(val) && val > 0) {
-            previewEl.innerHTML = "Formatted preview: <strong>" + formatter.format(val) + "</strong>";
+    function clearFeedback() {
+      if (!feedbackBanner) return;
+      feedbackBanner.className = "feedback-alert";
+      feedbackText.textContent = "";
+    }
+
+    function updatePricePreview() {
+      if (!newPriceInput || !pricePreviewText) return;
+      const val = parseFloat(newPriceInput.value);
+      if (!isNaN(val) && val > 0) {
+        pricePreviewText.innerHTML = `Formatted preview: <strong>${inrFormatter.format(val)}</strong>`;
+      } else {
+        pricePreviewText.innerHTML = "Formatted preview: <strong>—</strong>";
+      }
+    }
+
+    if (newPriceInput) {
+      newPriceInput.addEventListener("input", updatePricePreview);
+    }
+
+    function renderPropertyCard(prop) {
+      if (!prop) {
+        if (selectedPropertyCard) selectedPropertyCard.style.display = "none";
+        return;
+      }
+
+      currentSelectedProperty = prop;
+      selectedPropertyCard.style.display = "block";
+
+      propCardTitle.textContent = prop.title || "Untitled Property";
+      propCardId.textContent = `ID: ${prop.property_id}`;
+
+      // Status badge
+      const status = prop.status || "Available";
+      propCardStatus.textContent = status;
+      propCardStatus.className = "status-badge";
+      if (status === "Available") {
+        propCardStatus.classList.add("available");
+      } else if (status === "Under Contract") {
+        propCardStatus.classList.add("contract");
+      } else if (status === "Sold") {
+        propCardStatus.classList.add("sold");
+      }
+
+      const rawPrice = Number(prop.price) || 0;
+      propCardPrice.textContent = inrFormatter.format(rawPrice);
+      propCardType.textContent = prop.property_type || "—";
+
+      const locCity = prop.location?.city || "—";
+      const locLocality = prop.location?.locality ? `, ${prop.location.locality}` : "";
+      propCardCity.textContent = `${locCity}${locLocality}`;
+      propCardListingType.textContent = prop.listing_type ? `For ${prop.listing_type}` : "—";
+
+      // If already Sold, disable further updates as per business logic
+      if (status === "Sold") {
+        savePriceBtn.disabled = true;
+        markUnderContractBtn.disabled = true;
+        markSoldBtn.disabled = true;
+        newPriceInput.disabled = true;
+        showFeedback("This listing is already marked as Sold and cannot be edited.", "info");
+      } else {
+        savePriceBtn.disabled = false;
+        markUnderContractBtn.disabled = false;
+        markSoldBtn.disabled = false;
+        newPriceInput.disabled = false;
+        // Prefill current price for convenience
+        newPriceInput.value = rawPrice;
+        updatePricePreview();
+      }
+    }
+
+    async function loadProperties(preserveSelectionId = null) {
+      clearFeedback();
+      if (loadingState) loadingState.style.display = "block";
+      if (emptyState) emptyState.style.display = "none";
+      if (manageFormWrap) manageFormWrap.style.display = "none";
+
+      try {
+        const response = await getAgentProperties();
+        if (loadingState) loadingState.style.display = "none";
+
+        if (!response || !response.success || !Array.isArray(response.properties)) {
+          throw new Error(response?.message || "Failed to load properties.");
+        }
+
+        agentProperties = response.properties;
+
+        if (agentProperties.length === 0) {
+          if (emptyState) emptyState.style.display = "block";
+          return;
+        }
+
+        // Populate dropdown
+        if (propertySelect) {
+          propertySelect.innerHTML = `<option value="" disabled>— Choose a listing to manage —</option>`;
+          agentProperties.forEach((prop) => {
+            const opt = document.createElement("option");
+            opt.value = prop.property_id;
+            const priceStr = inrFormatter.format(Number(prop.price) || 0);
+            opt.textContent = `${prop.title} (${prop.status}) — ${priceStr}`;
+            propertySelect.appendChild(opt);
+          });
+        }
+
+        if (manageFormWrap) manageFormWrap.style.display = "block";
+
+        // Determine selection: preserve existing, query param, or first item
+        const urlParams = new URLSearchParams(window.location.search);
+        const targetId = preserveSelectionId || urlParams.get("property_id") || agentProperties[0].property_id;
+
+        const matched = agentProperties.find((p) => p.property_id === targetId) || agentProperties[0];
+        if (matched && propertySelect) {
+          propertySelect.value = matched.property_id;
+          renderPropertyCard(matched);
+        }
+
+      } catch (err) {
+        if (loadingState) loadingState.style.display = "none";
+        showFeedback(err.message || "Failed to communicate with property service.", "error");
+      }
+    }
+
+    // Property Selection change listener
+    if (propertySelect) {
+      propertySelect.addEventListener("change", function () {
+        clearFeedback();
+        const selectedId = propertySelect.value;
+        const matched = agentProperties.find((p) => p.property_id === selectedId);
+        if (matched) {
+          renderPropertyCard(matched);
+        }
+      });
+    }
+
+    // Save Price Button Listener
+    if (savePriceBtn) {
+      savePriceBtn.addEventListener("click", async function () {
+        if (!currentSelectedProperty) return;
+
+        const rawVal = parseFloat(newPriceInput.value);
+        if (isNaN(rawVal) || rawVal <= 0) {
+          showFeedback("Please enter a valid positive number for the new listing price.", "error");
+          newPriceInput.focus();
+          return;
+        }
+
+        savePriceBtn.disabled = true;
+        savePriceBtn.textContent = "Saving...";
+
+        try {
+          const res = await updatePropertyPrice(currentSelectedProperty.property_id, {
+            new_price: rawVal
+          });
+
+          if (res && res.success) {
+            showFeedback(res.message || "Property price updated successfully!", "success");
+            await loadProperties(currentSelectedProperty.property_id);
           } else {
-            previewEl.innerHTML = "Formatted preview: <strong>—</strong>";
+            showFeedback(res?.message || "Failed to update price.", "error");
           }
-        });
-      }
-    })();
+        } catch (err) {
+          showFeedback(err.message || "Network error occurred while updating price.", "error");
+        } finally {
+          savePriceBtn.disabled = false;
+          savePriceBtn.textContent = "Save New Price";
+        }
+      });
+    }
+
+    // Mark Under Contract Button Listener
+    if (markUnderContractBtn) {
+      markUnderContractBtn.addEventListener("click", async function () {
+        if (!currentSelectedProperty) return;
+
+        markUnderContractBtn.disabled = true;
+        markUnderContractBtn.textContent = "Updating...";
+
+        try {
+          const res = await updatePropertyPrice(currentSelectedProperty.property_id, {
+            new_status: "Under Contract"
+          });
+
+          if (res && res.success) {
+            showFeedback(res.message || "Property status set to Under Contract!", "success");
+            await loadProperties(currentSelectedProperty.property_id);
+          } else {
+            showFeedback(res?.message || "Failed to update property status.", "error");
+          }
+        } catch (err) {
+          showFeedback(err.message || "Network error occurred while updating status.", "error");
+        } finally {
+          markUnderContractBtn.disabled = false;
+          markUnderContractBtn.textContent = 'Change Status to "Under Contract"';
+        }
+      });
+    }
+
+    // Mark as Sold Modal Listeners
+    if (markSoldBtn) {
+      markSoldBtn.addEventListener("click", function () {
+        if (!currentSelectedProperty) return;
+        confirmSoldModal.classList.add("open");
+      });
+    }
+
+    if (cancelSoldBtn) {
+      cancelSoldBtn.addEventListener("click", function () {
+        confirmSoldModal.classList.remove("open");
+      });
+    }
+
+    if (confirmSoldBtn) {
+      confirmSoldBtn.addEventListener("click", async function () {
+        if (!currentSelectedProperty) return;
+
+        confirmSoldBtn.disabled = true;
+        confirmSoldBtn.textContent = "Delisting...";
+
+        try {
+          const res = await markPropertySold(currentSelectedProperty.property_id);
+          confirmSoldModal.classList.remove("open");
+
+          if (res && res.success) {
+            showFeedback(res.message || "Property marked as Sold successfully!", "success");
+            await loadProperties(currentSelectedProperty.property_id);
+          } else {
+            showFeedback(res?.message || "Failed to mark property as Sold.", "error");
+          }
+        } catch (err) {
+          confirmSoldModal.classList.remove("open");
+          showFeedback(err.message || "Error occurred while marking property as Sold.", "error");
+        } finally {
+          confirmSoldBtn.disabled = false;
+          confirmSoldBtn.textContent = "Yes, Mark as Sold";
+        }
+      });
+    }
+
+    // Initial Load if on Agent session
+    if (loadingState) {
+      loadProperties();
+    }
   </script>
 </body>
 </html>

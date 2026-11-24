@@ -73,6 +73,18 @@ export async function createProperty(propertyData) {
 }
 
 /**
+ * Fetches all property listings belonging to the authenticated Agent.
+ * Requires an authenticated user with an Approved Agent profile.
+ *
+ * @returns {Promise<Object>} Backend response: { success: true, count: number, properties: Array }
+ */
+export async function getAgentProperties() {
+  return await apiRequest('/api/agent/properties', {
+    method: 'GET'
+  });
+}
+
+/**
  * Updates the price and/or status of an existing property listing.
  * Requires the authenticated listing Agent or an Active Admin.
  *

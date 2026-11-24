@@ -1,225 +1,530 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account | EstateOne Luxury Marketplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Manrope:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}" />
+  <style>
+    /* Scoped Role Selection & Conditional Agent Fields Styling */
+    .role-select-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
 
-    <title>Register - Real Estate</title>
+    .role-select-wrap select {
+      width: 100%;
+      height: 50px;
+      padding: 0 44px 0 46px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-canvas);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-main);
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+    .role-select-wrap select:focus {
+      border-color: var(--navy-primary);
+      outline: none;
+      background-color: var(--white);
+      box-shadow: 0 0 0 3px rgba(14, 36, 51, 0.08);
+    }
+
+    .role-select-arrow {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      z-index: 2;
+    }
+
+    .role-select-arrow svg {
+      position: static !important;
+      left: auto !important;
+      right: auto !important;
+      top: auto !important;
+      transform: none !important;
+      width: 16px;
+      height: 16px;
+      display: block;
+      color: inherit;
+    }
+
+    .password-toggle-btn svg {
+      position: static !important;
+      left: auto !important;
+    }
+
+    .agent-fields-container {
+      background: #f8faf9;
+      border: 1.5px dashed #cde5d3;
+      border-radius: var(--radius-md);
+      padding: 18px 18px 8px;
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .agent-fields-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--forest-green);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: -4px;
+    }
+
+    .agent-fields-header span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--forest-green);
+    }
+
+    .role-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: -2px;
+    }
+  </style>
 </head>
+<body class="auth-page">
 
-<body>
+  <div class="auth-split-wrapper">
+    <!-- LEFT PANEL: Luxury Brand Showcase -->
+    <aside class="auth-visual-panel">
+      <div class="visual-panel-overlay"></div>
 
-    <div class="container">
+      <div class="visual-panel-content">
+        <a href="{{ url_for('home') }}" class="brand visual-brand" aria-label="EstateOne Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M3 10.5L12 3L21 10.5V20C21 20.5523 20.5523 21 20 21H14.5V14.5H9.5V21H4C3.44772 21 3 20.5523 3 20V10.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="brand-text">Estate<span>One</span></span>
+        </a>
 
-        <h1>Create Account</h1>
+        <div class="visual-centerpiece">
+          <div class="visual-pill">
+            <span class="visual-pill-dot"></span>
+            Join the Network
+          </div>
+          <h2>Join India's Most Trusted Property Marketplace.</h2>
+          <p>
+            Create an account to browse verified high-value residences, submit inquiries directly to advisors, or list and manage premium properties across leading metro regions.
+          </p>
 
-        <p>Register to explore or manage properties.</p>
+          <div class="visual-stats-row">
+            <div class="visual-stat-item">
+              <strong>100%</strong>
+              <span>Verified Titles</span>
+            </div>
+            <div class="visual-stat-divider"></div>
+            <div class="visual-stat-item">
+              <strong>Direct</strong>
+              <span>Advisor Connect</span>
+            </div>
+            <div class="visual-stat-divider"></div>
+            <div class="visual-stat-item">
+              <strong>Zero</strong>
+              <span>Hidden Fees</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="visual-quote-card">
+          <p>"Joining as a verified advisor gave our agency immediate access to serious, qualified buyers and investors."</p>
+          <div class="quote-author">
+            <span class="author-avatar">AP</span>
+            <div>
+              <strong>Ananya Patel</strong>
+              <small>Senior Partner, Horizon Capital Realty</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT PANEL: Registration Form -->
+    <main class="auth-form-panel">
+      <div class="auth-form-inner">
+        <!-- Top Nav / Back Link -->
+        <div class="auth-header-nav">
+          <a href="{{ url_for('home') }}" class="back-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Back to Marketplace</span>
+          </a>
+          <span class="auth-help-text">Need help? <a href="mailto:support@estateone.in">Contact Desk</a></span>
+        </div>
+
+        <!-- Form Heading -->
+        <div class="auth-heading">
+          <h1>Create an account</h1>
+          <p>Register as a Buyer or Agent to access live inventory and management tools.</p>
+        </div>
 
         <!-- Flash Messages -->
         {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="flash-alert flash-{{ category }}" role="alert">
-                        <div class="flash-content">
-                            <span class="flash-badge">{{ category|capitalize }}</span>
-                            <p>{{ message }}</p>
-                        </div>
-                    </div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
-
-        <!-- Dynamic JS Registration Feedback Container -->
-        <div id="registerFeedback" style="display: none; margin-bottom: 16px;" aria-live="polite">
-            <div id="registerAlertBox" class="flash-alert" role="alert">
-                <div class="flash-content">
-                    <span id="registerBadge" class="flash-badge">Notice</span>
-                    <p id="registerMessageText"></p>
-                </div>
-                <button
+          {% if messages %}
+            <div class="flash-container auth-flash" aria-live="polite">
+              {% for category, message in messages %}
+                <div class="flash-alert flash-{{ category }}" role="alert">
+                  <div class="flash-content">
+                    <span class="flash-badge">{{ category|capitalize }}</span>
+                    <p>{{ message }}</p>
+                  </div>
+                  <button
                     type="button"
                     class="flash-close"
                     aria-label="Dismiss notification"
-                    onclick="document.getElementById('registerFeedback').style.display='none'"
-                >
+                    onclick="this.closest('.flash-alert').remove()"
+                  >
                     &times;
-                </button>
+                  </button>
+                </div>
+              {% endfor %}
             </div>
+          {% endif %}
+        {% endwith %}
+
+        <!-- Dynamic JS Registration Feedback Container -->
+        <div id="registerFeedback" class="flash-container auth-flash" style="display: none;" aria-live="polite">
+          <div id="registerAlertBox" class="flash-alert" role="alert">
+            <div class="flash-content">
+              <span id="registerBadge" class="flash-badge">Notice</span>
+              <p id="registerMessageText"></p>
+            </div>
+            <button
+              type="button"
+              class="flash-close"
+              aria-label="Dismiss notification"
+              onclick="document.getElementById('registerFeedback').style.display='none'"
+            >
+              &times;
+            </button>
+          </div>
         </div>
 
-        <form id="registerForm" method="POST" action="{{ url_for('register') }}">
-
-            <label for="name">Full Name:</label>
-            <input
+        <!-- Registration Form -->
+        <form id="registerForm" method="POST" action="{{ url_for('register') }}" class="auth-form" novalidate>
+          <!-- Full Name Field -->
+          <div class="form-group">
+            <label for="name">Full Name <span class="required-star">*</span></label>
+            <div class="input-with-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20 21V19C20 16.7909 18.2091 15 16 15H8C5.79086 15 4 16.7909 4 19V21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+              <input
                 type="text"
                 id="name"
                 name="name"
-                placeholder="Enter your full name"
+                placeholder="e.g. Rahul Sharma"
+                autocomplete="name"
                 required
-            >
+              />
+            </div>
+          </div>
 
-            <label for="email">Email:</label>
-            <input
+          <!-- Email Field -->
+          <div class="form-group">
+            <label for="email">Email Address <span class="required-star">*</span></label>
+            <div class="input-with-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 8L10.89 13.26C11.56 13.71 12.44 13.71 13.11 13.26L21 8M5 19H19C20.1046 19 21 18.1046 21 17V7C21 5.89543 20.1046 5 19 5H5C3.89543 5 3 5.89543 3 7V17C3 18.1046 3.89543 19 5 19Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <input
                 type="email"
                 id="email"
                 name="email"
-                placeholder="Enter your email"
+                placeholder="name@example.com"
+                autocomplete="email"
                 required
-            >
+              />
+            </div>
+          </div>
 
-            <label for="password">Password:</label>
-            <input
+          <!-- Password Field -->
+          <div class="form-group">
+            <div class="label-row">
+              <label for="password">Password <span class="required-star">*</span></label>
+              <span class="role-hint">Min. 8 characters</span>
+            </div>
+            <div class="input-with-icon input-password-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M7 11V7C7 4.23858 9.23858 2 12 2C14.7614 2 17 4.23858 17 7V11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <input
                 type="password"
                 id="password"
                 name="password"
-                placeholder="Create a password (min 8 characters)"
+                placeholder="Create a secure password"
+                autocomplete="new-password"
                 minlength="8"
                 required
-            >
+              />
+              <button
+                type="button"
+                class="password-toggle-btn"
+                id="passwordToggleBtn"
+                aria-label="Show or hide password"
+                title="Show password"
+              >
+                <!-- Eye Icon -->
+                <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <!-- Eye Slash Icon (hidden initially) -->
+                <svg id="eyeSlashIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
 
-            <label for="role">Register As:</label>
-            <select id="role" name="role" required>
-                <option value="">Select your role</option>
-                <option value="Buyer">Buyer / Tenant</option>
-                <option value="Agent">Agent / Seller</option>
-            </select>
+          <!-- Role Selection Field -->
+          <div class="form-group">
+            <label for="role">Register As <span class="required-star">*</span></label>
+            <div class="input-with-icon role-select-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M16 21V19C16 17.9391 15.5786 16.9217 14.8284 16.1716C14.0783 15.4214 13.0609 15 12 15C10.9391 15 9.92172 15.4214 9.17157 16.1716C8.42143 16.9217 8 17.9391 8 19V21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+              <select id="role" name="role" required>
+                <option value="">Select your account role</option>
+                <option value="Buyer">Buyer / Tenant — Explore &amp; Inquiry</option>
+                <option value="Agent">Agent / Seller — Publish &amp; Manage Listings</option>
+              </select>
+              <div class="role-select-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 9L12 15L18 9"/>
+                </svg>
+              </div>
+            </div>
+          </div>
 
-            <!-- Agent Specific Fields -->
-            <div id="agentFields" style="display: none; margin-top: 10px;">
-                <label for="phone">Phone Number:</label>
-                <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                    placeholder="Enter your contact phone number"
-                >
-
-                <label for="agency_name">Agency Name:</label>
-                <input
-                    type="text"
-                    id="agency_name"
-                    name="agency_name"
-                    placeholder="Enter your agency name"
-                >
+          <!-- Agent Specific Fields Container -->
+          <div id="agentFields" class="agent-fields-container" style="display: none;">
+            <div class="agent-fields-header">
+              <span></span>
+              Agent Verification Details
             </div>
 
-            <button type="submit" id="registerSubmitBtn" style="margin-top: 15px;">Register</button>
+            <!-- Phone Field -->
+            <div class="form-group">
+              <label for="phone">Contact Phone Number <span class="required-star">*</span></label>
+              <div class="input-with-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M22 16.92V19.92C22.0011 20.1985 21.9441 20.4741 21.8325 20.7293C21.7209 20.9845 21.5573 21.2137 21.3521 21.4019C21.1468 21.5901 20.9046 21.733 20.6407 21.8217C20.3769 21.9104 20.0974 21.943 19.82 21.92C16.7428 21.5856 13.787 20.5341 11.19 18.85C8.77382 17.3147 6.72533 15.2662 5.18999 12.85C3.49997 10.2412 2.44824 7.27099 2.11999 4.18C2.097 3.90353 2.12937 3.62501 2.21501 3.36192C2.30065 3.09883 2.43769 2.85703 2.61753 2.65177C2.79737 2.44651 3.01594 2.2824 3.25927 2.16971C3.5026 2.05702 3.76517 1.99831 4.02999 1.99756H7.02999C7.51445 1.99285 7.98394 2.16527 8.35123 2.48274C8.71853 2.80021 8.95995 3.24239 9.02999 3.73C9.16044 4.64372 9.38379 5.54154 9.69999 6.41C9.82628 6.75713 9.84594 7.13437 9.75661 7.49219C9.66728 7.85 9.47285 8.17244 9.19999 8.42L7.92999 9.69C9.35148 12.1892 11.4108 14.2485 13.91 15.67L15.18 14.4C15.4276 14.1271 15.75 13.9327 16.1078 13.8434C16.4656 13.7541 16.8429 13.7737 17.19 13.9C18.0585 14.2162 18.9563 14.4396 19.87 14.57C20.3631 14.6406 20.8097 14.8863 21.1278 15.2606C21.4459 15.6349 21.6148 16.1124 21.6 16.6V16.92H22Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <input
+                  type="tel"
+                  id="phone"
+                  name="phone"
+                  placeholder="e.g. +91 98765 43210"
+                  autocomplete="tel"
+                />
+              </div>
+            </div>
 
+            <!-- Agency Name Field -->
+            <div class="form-group">
+              <label for="agency_name">Agency / Firm Name <span class="required-star">*</span></label>
+              <div class="input-with-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M3 21H21M5 21V7L13 3V21M19 21V11L13 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <input
+                  type="text"
+                  id="agency_name"
+                  name="agency_name"
+                  placeholder="e.g. Apex Realty Advisors"
+                  autocomplete="organization"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="btn btn-navy btn-lg btn-auth-submit" id="registerSubmitBtn">
+            Create Account &rarr;
+          </button>
         </form>
 
-        <p>
-            Already have an account?
-            <a href="{{ url_for('login') }}">Login</a>
-        </p>
+        <!-- Footer / Login Link -->
+        <div class="auth-switch-box">
+          <p>
+            Already have an EstateOne account?
+            <a href="{{ url_for('login') }}" class="switch-link">Sign In</a>
+          </p>
+        </div>
 
-        <a href="{{ url_for('home') }}">Back to Home</a>
+        <div class="auth-legal-footer">
+          <p>&copy; 2026 EstateOne Real Estate Property Management System. All rights reserved.</p>
+        </div>
+      </div>
+    </main>
+  </div>
 
-    </div>
+  <script type="module">
+    import { registerUser } from "{{ url_for('static', filename='js/auth.js') }}";
 
-    <script type="module">
-        import { registerUser } from "{{ url_for('static', filename='js/auth.js') }}";
+    // Element references
+    const roleSelect = document.getElementById("role");
+    const agentFields = document.getElementById("agentFields");
+    const registerForm = document.getElementById("registerForm");
+    const registerSubmitBtn = document.getElementById("registerSubmitBtn");
+    const phoneInput = document.getElementById("phone");
+    const agencyNameInput = document.getElementById("agency_name");
 
-        const roleSelect = document.getElementById("role");
-        const agentFields = document.getElementById("agentFields");
-        const registerForm = document.getElementById("registerForm");
-        const registerSubmitBtn = document.getElementById("registerSubmitBtn");
+    // Password visibility toggle
+    const passwordInput = document.getElementById("password");
+    const passwordToggleBtn = document.getElementById("passwordToggleBtn");
+    const eyeIcon = document.getElementById("eyeIcon");
+    const eyeSlashIcon = document.getElementById("eyeSlashIcon");
 
-        // Toggle Agent-specific fields
-        if (roleSelect && agentFields) {
-            roleSelect.addEventListener("change", function () {
-                if (this.value === "Agent") {
-                    agentFields.style.display = "block";
-                } else {
-                    agentFields.style.display = "none";
-                }
-            });
+    if (passwordToggleBtn && passwordInput) {
+      passwordToggleBtn.addEventListener("click", function () {
+        const isPassword = passwordInput.getAttribute("type") === "password";
+        passwordInput.setAttribute("type", isPassword ? "text" : "password");
+        passwordToggleBtn.setAttribute("title", isPassword ? "Hide password" : "Show password");
+        if (eyeIcon && eyeSlashIcon) {
+          eyeIcon.style.display = isPassword ? "none" : "inline";
+          eyeSlashIcon.style.display = isPassword ? "inline" : "none";
+        }
+      });
+    }
+
+    // Toggle Agent-specific fields
+    if (roleSelect && agentFields) {
+      roleSelect.addEventListener("change", function () {
+        if (this.value === "Agent") {
+          agentFields.style.display = "flex";
+          if (phoneInput) phoneInput.required = true;
+          if (agencyNameInput) agencyNameInput.required = true;
+        } else {
+          agentFields.style.display = "none";
+          if (phoneInput) phoneInput.required = false;
+          if (agencyNameInput) agencyNameInput.required = false;
+        }
+      });
+    }
+
+    // Dynamic Feedback Helper
+    function showFeedback(type, message) {
+      const feedback = document.getElementById("registerFeedback");
+      const alertBox = document.getElementById("registerAlertBox");
+      const badge = document.getElementById("registerBadge");
+      const text = document.getElementById("registerMessageText");
+
+      if (!feedback || !alertBox || !badge || !text) return;
+
+      alertBox.className = type === "error" ? "flash-alert flash-error" : "flash-alert flash-success";
+      badge.textContent = type === "error" ? "Error" : "Success";
+      text.textContent = message;
+      feedback.style.display = "block";
+      feedback.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    if (registerForm) {
+      registerForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const role = roleSelect ? roleSelect.value : "";
+        const phone = phoneInput ? phoneInput.value.trim() : "";
+        const agency_name = agencyNameInput ? agencyNameInput.value.trim() : "";
+
+        // Client-side validations
+        if (!name || !email || !password || !role) {
+          showFeedback("error", "All required fields must be filled.");
+          return;
         }
 
-        // Dynamic Feedback Helper
-        function showFeedback(type, message) {
-            const feedback = document.getElementById("registerFeedback");
-            const alertBox = document.getElementById("registerAlertBox");
-            const badge = document.getElementById("registerBadge");
-            const text = document.getElementById("registerMessageText");
-
-            if (!feedback || !alertBox || !badge || !text) return;
-
-            alertBox.className = type === "error" ? "flash-alert flash-error" : "flash-alert";
-            badge.textContent = type === "error" ? "Error" : "Success";
-            text.textContent = message;
-            feedback.style.display = "block";
-            feedback.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        if (role !== "Buyer" && role !== "Agent") {
+          showFeedback("error", "Invalid registration role. Only Buyer and Agent registration is allowed.");
+          return;
         }
 
-        if (registerForm) {
-            registerForm.addEventListener("submit", async function (e) {
-                e.preventDefault();
-
-                const name = document.getElementById("name").value.trim();
-                const email = document.getElementById("email").value.trim();
-                const password = document.getElementById("password").value;
-                const role = roleSelect.value;
-                const phoneInput = document.getElementById("phone");
-                const agencyNameInput = document.getElementById("agency_name");
-                const phone = phoneInput ? phoneInput.value.trim() : "";
-                const agency_name = agencyNameInput ? agencyNameInput.value.trim() : "";
-
-                // Client-side validations
-                if (!name || !email || !password || !role) {
-                    showFeedback("error", "All required fields must be filled.");
-                    return;
-                }
-
-                if (role !== "Buyer" && role !== "Agent") {
-                    showFeedback("error", "Invalid registration role. Only Buyer and Agent registration is allowed.");
-                    return;
-                }
-
-                if (password.length < 8) {
-                    showFeedback("error", "Password must contain at least 8 characters.");
-                    return;
-                }
-
-                // Prevent duplicate submission
-                registerSubmitBtn.disabled = true;
-                const originalBtnText = registerSubmitBtn.textContent;
-                registerSubmitBtn.textContent = "Creating Account...";
-
-                // Hide previous feedback
-                const feedback = document.getElementById("registerFeedback");
-                if (feedback) feedback.style.display = "none";
-
-                try {
-                    const res = await registerUser({
-                        name,
-                        email,
-                        password,
-                        role,
-                        phone,
-                        agency_name
-                    });
-
-                    showFeedback("success", (res.message || "Registration successful!") + " Redirecting to login...");
-                    registerForm.reset();
-                    if (agentFields) agentFields.style.display = "none";
-
-                    setTimeout(function () {
-                        window.location.href = "{{ url_for('login') }}";
-                    }, 1200);
-
-                } catch (err) {
-                    registerSubmitBtn.disabled = false;
-                    registerSubmitBtn.textContent = originalBtnText;
-                    showFeedback("error", err.message || "Registration failed. Please try again.");
-                }
-            });
+        if (password.length < 8) {
+          showFeedback("error", "Password must contain at least 8 characters.");
+          return;
         }
-    </script>
 
+        if (role === "Agent" && (!phone || !agency_name)) {
+          showFeedback("error", "Phone number and agency name are required for Agent registration.");
+          return;
+        }
+
+        // Prevent duplicate submission
+        registerSubmitBtn.disabled = true;
+        const originalBtnText = registerSubmitBtn.innerHTML;
+        registerSubmitBtn.innerHTML = "Creating Account...";
+
+        // Hide previous feedback
+        const feedback = document.getElementById("registerFeedback");
+        if (feedback) feedback.style.display = "none";
+
+        try {
+          const res = await registerUser({
+            name,
+            email,
+            password,
+            role,
+            phone,
+            agency_name
+          });
+
+          showFeedback("success", (res.message || "Registration successful!") + " Redirecting to login...");
+          registerForm.reset();
+          if (agentFields) agentFields.style.display = "none";
+
+          setTimeout(function () {
+            window.location.href = "{{ url_for('login') }}";
+          }, 1200);
+
+        } catch (err) {
+          registerSubmitBtn.disabled = false;
+          registerSubmitBtn.innerHTML = originalBtnText;
+          showFeedback("error", err.message || "Registration failed. Please try again.");
+        }
+      });
+    }
+  </script>
 </body>
-
 </html>
