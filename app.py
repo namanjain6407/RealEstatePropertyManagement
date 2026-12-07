@@ -12,7 +12,7 @@ def get_db_connection():
     return mysql.connector.connect(
         host="localhost",
         user="root",
-        password="@@@naman123",
+        password="",
         database="real_estate_db"
     )
 
