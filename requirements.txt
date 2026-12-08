@@ -2,5 +2,4 @@ Flask
 pymongo
 dnspython
 python-dotenv
-cloudinary
 gunicorn
